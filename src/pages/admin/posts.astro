@@ -16,9 +16,9 @@ allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 		<table>
 			<thead>
 				<tr>
-					<th style="width:60px">封面</th>
-					<th>标题</th>
-					<th>状态</th>
+				<th style="width:60px">封面</th>
+				<th style="min-width:160px">标题</th>
+				<th style="width:60px">状态</th>
 					<th>日期</th>
 					<th>标签</th>
 					<th>操作</th>
@@ -45,7 +45,7 @@ allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 								: <span style="color:#52525b;font-size:0.75rem">无</span>
 							}
 						</td>
-						<td>
+						<td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
 							<a href={`/admin/edit/${post.id}`} style="color:#e4e4e7">
 								{post.data.title}
 							</a>
