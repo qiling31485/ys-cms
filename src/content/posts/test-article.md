@@ -1,8 +1,6 @@
 ---
-title: "Test Article"
+title: "Updated Title"
 published: 2026-07-17
 ---
 
-# Hello
-
-World
+# Updated Content
