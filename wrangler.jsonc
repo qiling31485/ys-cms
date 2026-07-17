@@ -11,7 +11,7 @@
 		{
 			"binding": "DB",
 			"database_name": "ys-cms-db",
-			"database_id": "ys-cms-db"
+			"database_id": "83d62eeb-235f-46bc-8ccb-fccd013df499"
 		}
 	],
 	"r2_buckets": [
@@ -19,8 +19,5 @@
 			"binding": "POSTS",
 			"bucket_name": "ys-cms-posts"
 		}
-	],
-	"routes": [
-		{ "pattern": "ys.wiki", "custom_domain": true }
 	]
 }
