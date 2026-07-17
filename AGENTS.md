@@ -26,6 +26,8 @@
 - **自动清理废弃 worktree**: 合并后自动删除已合并的 worktree 和分支，保持仓库干净。无变更的建议类 worktree 完成后也立即清理
 - **worktree 闭环流程**: 创建 worktree → 等待完成 → 检查变更 → 有变更则合并提交 → 无变更则直接删除 → 清理 git 分支 → 清理 agent-manager.json
 - **固定 worktree 复用**: 只用 6 个固定 worktree（wt-plan/wt-code/wt-review/wt-test/wt-perf/wt-sec），对应 6 个流程阶段，不创建新 worktree
+- **多模型用 local session**: 需要不同模型时用 `agent_manager mode:local`，不创建 worktree，用完自动消失
+- **开发流程定死**: 架构/编码用 `@架构设计`/`@代码`（当前 session），审查/测试/性能/安全用 Agent Manager worktree 指定对应 agent，每步模型自动跟随
 
 ## 博客系统（2026-07-17）
 - **内容存储**: Markdown 文件，放 GitHub 仓库管理
