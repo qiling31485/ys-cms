@@ -22,5 +22,21 @@
     "role": "author",
     "password": "+blVRzIZcT4X9zilPVG9xw==:4Dj2IeF+2iKQBx0DNLo70cWLMA+4YDY2J2WY4E50S7o=",
     "created": "2026-07-17T17:15:49.613Z"
+  },
+  {
+    "id": "93f4c2e5-d8f3-438f-90d5-17b690d4bc71",
+    "email": "test-1784308644775@example.com",
+    "name": "Test User",
+    "role": "author",
+    "password": "JB+eS1Y7BE4SIK0i81SPpQ==:nRJnbraMOxYUfSGabq1uE/FUsk+pYWURoUNRImVdyek=",
+    "created": "2026-07-17T17:17:25.176Z"
+  },
+  {
+    "id": "f891a58b-a8a7-4fe1-9b4b-0ca9dfb8ffb0",
+    "email": "cors-1784308644775@example.com",
+    "name": "CORS",
+    "role": "author",
+    "password": "cHcUMzNRI0oxEPC63qpQiQ==:oeJlx3RyXNTHX1bN+WsrsdRzCoELm63gB+s/xG/lvPE=",
+    "created": "2026-07-17T17:17:25.208Z"
   }
 ]
