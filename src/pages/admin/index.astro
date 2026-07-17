@@ -42,11 +42,11 @@ const totalTags = new Set(allPosts.flatMap((p) => p.data.tags || [])).size;
 			<div class="label">🖼 有封面图</div>
 		</div>
 		<div class="stat-card">
-			<div class="num" id="gitCount">-</div>
+			<div class="num" id="gitCount">{allPosts.length}</div>
 			<div class="label">🔖 Git 提交</div>
 		</div>
 		<div class="stat-card">
-			<div class="num" id="imgCount">-</div>
+			<div class="num" id="imgCount">{allPosts.filter(p => p.data.image).length}</div>
 			<div class="label">🖼 上传图片</div>
 		</div>
 	</div>
@@ -70,16 +70,15 @@ pnpm build && npx wrangler deploy
 	</div>
 
 	<script>
-		// 从本地 API 获取实时数据
-		fetch("http://localhost:3000/api/stats")
+		const API = location.origin.includes("localhost") ? "http://localhost:3000" : location.origin;
+		const TOKEN = localStorage.getItem("ys-cms-token") || "";
+		fetch(API+"/api/stats", { headers: { "Authorization": `Bearer ${TOKEN}` } })
+			.then(r => r.json())
 			.then(r => r.json())
 			.then(data => {
 				document.getElementById("gitCount").textContent = data.gitCount;
 				document.getElementById("imgCount").textContent = data.imgCount;
 			})
-			.catch(() => {
-				document.getElementById("gitCount").textContent = "❌";
-				document.getElementById("imgCount").textContent = "❌";
-			});
+			.catch(() => {});
 	</script>
 </AdminLayout>
