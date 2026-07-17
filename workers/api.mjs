@@ -311,9 +311,10 @@ async function handleCreateComment(request, env, headers) {
   if (!post_slug || !author_name || !content) {
     return new Response(JSON.stringify({ error: "Missing fields" }), { status: 400, headers });
   }
+  const strip = s => String(s).replace(/<[^>]*>/g, "").trim();
   const id = crypto.randomUUID();
   await env.DB.prepare("INSERT INTO comments (id, post_slug, author_name, content) VALUES (?, ?, ?, ?)")
-    .bind(id, post_slug, author_name, content).run();
+    .bind(id, post_slug, strip(author_name).substring(0, 50), strip(content).substring(0, 2000)).run();
   return new Response(JSON.stringify({ success: true, id }), { status: 201, headers });
 }
 

@@ -85,9 +85,11 @@ async function loadComments() {
 
 async function submitComment(e) {
 	e.preventDefault();
-	const name = document.getElementById("comment-name").value.trim();
-	const content = document.getElementById("comment-content").value.trim();
+	let name = document.getElementById("comment-name").value.trim();
+	let content = document.getElementById("comment-content").value.trim();
 	if (!name || !content) return;
+	name = name.replace(/<[^>]*>/g, "").substring(0, 50);
+	content = content.replace(/<[^>]*>/g, "").substring(0, 2000);
 	try {
 		const r = await fetch(API+"/api/comments", {
 			method:"POST", headers:{"Content-Type":"application/json"},

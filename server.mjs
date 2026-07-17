@@ -107,6 +107,10 @@ function gitCommit(message) {
 	}
 }
 
+function stripHtml(str) {
+  return String(str).replace(/<[^>]*>/g, "").trim();
+}
+
 function getGitInfo() {
 	try {
 		const hash = execSync("git rev-parse --short=7 HEAD", { cwd: __dirname, stdio: "pipe" }).toString().trim();
@@ -348,7 +352,8 @@ const server = http.createServer(async (req, res) => {
 			const all = fs.existsSync(commentsFile) ? JSON.parse(fs.readFileSync(commentsFile, "utf-8")) : [];
 			const comment = {
 				id: crypto.randomUUID(), post_slug: body.post_slug,
-				author_name: body.author_name, content: body.content,
+				author_name: stripHtml(body.author_name).substring(0, 50),
+				content: stripHtml(body.content).substring(0, 2000),
 				created_at: new Date().toISOString(), approved: 0,
 			};
 			all.push(comment);
