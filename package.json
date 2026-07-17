@@ -11,12 +11,12 @@
 		"deploy": "astro build && npx wrangler deploy",
 		"admin": "node server.mjs",
 		"typecheck": "astro check",
-		"test": "node --test tests/*.test.mjs",
-		"test": "node --test"
+		"test": "node --test tests/*.test.mjs"
 	},
 	"dependencies": {
 		"@astrojs/mdx": "^4.0.0",
 		"@astrojs/rss": "^4.0.0",
+		"@astrojs/sitemap": "^3.7.3",
 		"@tiptap/core": "^3.27.3",
 		"@tiptap/extension-code-block-lowlight": "^3.27.3",
 		"@tiptap/extension-image": "^3.27.3",
@@ -29,6 +29,7 @@
 		"@tiptap/extension-underline": "^3.27.3",
 		"@tiptap/starter-kit": "^3.27.3",
 		"astro": "^5.0.0",
+		"highlight.js": "^11.11.0",
 		"lowlight": "^3.3.0",
 		"marked": "^18.0.6",
 		"turndown": "^7.2.4"

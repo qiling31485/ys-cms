@@ -24,6 +24,8 @@
 - **先探索再动手**: 不熟悉的模块先探索目录结构再修改
 - **破坏性操作先告知**: 删文件/分支/目录前先提醒用户
 - **自动清理废弃 worktree**: 合并后自动删除已合并的 worktree 和分支，保持仓库干净。无变更的建议类 worktree 完成后也立即清理
+- **worktree 闭环流程**: 创建 worktree → 等待完成 → 检查变更 → 有变更则合并提交 → 无变更则直接删除 → 清理 git 分支 → 清理 agent-manager.json
+- **固定 worktree 复用**: 只用 6 个固定 worktree（wt-plan/wt-code/wt-review/wt-test/wt-perf/wt-sec），对应 6 个流程阶段，不创建新 worktree
 
 ## 博客系统（2026-07-17）
 - **内容存储**: Markdown 文件，放 GitHub 仓库管理
