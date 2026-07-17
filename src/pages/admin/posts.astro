@@ -12,15 +12,16 @@ allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 	<div style="margin-bottom:16px">
 		<a href="/admin/new" class="btn">✏️ 写新文章</a>
 	</div>
-	<div class="card">
-		<table>
+	<div class="card" style="overflow-x:auto">
+		<table style="min-width:500px">
+			<thead>
 			<thead>
 				<tr>
-				<th style="width:60px">封面</th>
+				<th style="width:60px" class="hide-mobile">封面</th>
 				<th style="min-width:160px">标题</th>
 				<th style="width:60px">状态</th>
 					<th>日期</th>
-					<th>标签</th>
+					<th class="hide-mobile">标签</th>
 					<th>操作</th>
 				</tr>
 			</thead>
@@ -39,7 +40,7 @@ allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 				)}
 				{allPosts.length > 0 && allPosts.map((post) => (
 					<tr>
-						<td>
+						<td class="hide-mobile">
 							{post.data.image
 								? <img src={post.data.image} alt="" style="width:48px;height:32px;object-fit:cover;border-radius:4px" />
 								: <span style="color:#52525b;font-size:0.75rem">无</span>
@@ -73,3 +74,9 @@ allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 		</table>
 	</div>
 </AdminLayout>
+
+<style>
+@media (max-width: 640px) {
+	.hide-mobile { display: none !important; }
+}
+</style>
