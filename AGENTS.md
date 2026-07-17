@@ -30,6 +30,7 @@
 - **开发流程定死**: 架构/编码进固定 worktree（wt-plan/wt-code）用 DeepSeek V4 Flash/max，审查/测试/性能/安全用 agent_manager 指定对应模型
 - **worktree 闭环**: 干活 worktree 有变更 → merge 到 master → 同步全部固定 worktree；给建议 worktree 无文件变更 → 确认完成即可，不留残留
 - **工作流 skill**: 使用 `@ys-cms-workflow` skill 加载完整开发流程定义
+- **部署命令**: `pnpm run build && npx wrangler deploy`
 
 ## 博客系统（2026-07-17）
 - **内容存储**: Markdown 文件，放 GitHub 仓库管理
