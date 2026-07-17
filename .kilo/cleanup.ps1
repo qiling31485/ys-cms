@@ -1,9 +1,9 @@
 Set-Location "C:\Users\qiling\Desktop\ys-cms"
 $fixed = @("wt-plan","wt-code","wt-review","wt-test","wt-perf","wt-sec")
 $wts = Get-ChildItem ".kilo\worktrees" -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }
-$n = 0; $deleted = @()
+$n = 0
+$deleted = @()
 
-# 1. 清理 worktree 目录和分支
 foreach ($wt in $wts) {
   if ($fixed -contains $wt) { continue }
   $b = git branch --list $wt 2>$null
@@ -19,11 +19,11 @@ foreach ($wt in $wts) {
     Remove-Item -Recurse -Force ".kilo\worktrees\$wt" -ErrorAction SilentlyContinue
     git branch -D $wt 2>$null
   }
-  $deleted += $wt; $n++
+  $deleted = $deleted + $wt
+  $n = $n + 1
 }
 git worktree prune 2>$null
 
-# 2. 清理 agent-manager.json 中的失效条目
 $am = ".kilo\agent-manager.json"
 if (Test-Path $am) {
   $raw = Get-Content $am -Raw -ErrorAction SilentlyContinue
@@ -34,14 +34,14 @@ if (Test-Path $am) {
       $removeKeys = @()
       foreach ($kv in $json.worktrees.PSObject.Properties) {
         if ($kv.Value.branch -and $validBranches -notcontains $kv.Value.branch) {
-          $removeKeys += $kv.Name
+          $removeKeys = $removeKeys + $kv.Name
         }
       }
       foreach ($k in $removeKeys) { $json.worktrees.PSObject.Properties.Remove($k) }
       $removeSessions = @()
       foreach ($kv in $json.sessions.PSObject.Properties) {
         if ($null -eq $kv.Value.worktreeId -or $removeKeys -contains $kv.Value.worktreeId) {
-          $removeSessions += $kv.Name
+          $removeSessions = $removeSessions + $kv.Name
         }
       }
       foreach ($k in $removeSessions) { $json.sessions.PSObject.Properties.Remove($k) }
@@ -50,4 +50,4 @@ if (Test-Path $am) {
   }
 }
 
-Write-Output "cleaned $n"
+Write-Output ("cleaned " + $n)
