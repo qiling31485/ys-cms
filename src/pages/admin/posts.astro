@@ -1,0 +1,75 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { getCollection } from "astro:content";
+
+const allPosts = await getCollection("posts");
+allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+---
+
+<AdminLayout>
+	<h1>文章管理</h1>
+	<p class="page-desc">共 {allPosts.length} 篇文章</p>
+	<div style="margin-bottom:16px">
+		<a href="/admin/new" class="btn">✏️ 写新文章</a>
+	</div>
+	<div class="card">
+		<table>
+			<thead>
+				<tr>
+					<th style="width:60px">封面</th>
+					<th>标题</th>
+					<th>状态</th>
+					<th>日期</th>
+					<th>标签</th>
+					<th>操作</th>
+				</tr>
+			</thead>
+			<tbody>
+				{allPosts.length === 0 && (
+					<tr>
+						<td colspan="6">
+							<div class="empty-state">
+								<div class="empty-icon">📝</div>
+								<div class="empty-text">还没有文章</div>
+								<div class="empty-desc">写你的第一篇文章</div>
+								<a href="/admin/new" class="btn">✏️ 写新文章</a>
+							</div>
+						</td>
+					</tr>
+				)}
+				{allPosts.length > 0 && allPosts.map((post) => (
+					<tr>
+						<td>
+							{post.data.image
+								? <img src={post.data.image} alt="" style="width:48px;height:32px;object-fit:cover;border-radius:4px" />
+								: <span style="color:#52525b;font-size:0.75rem">无</span>
+							}
+						</td>
+						<td>
+							<a href={`/admin/edit/${post.id}`} style="color:#e4e4e7">
+								{post.data.title}
+							</a>
+						</td>
+						<td>
+							{post.data.draft
+								? <span class="badge badge-draft">草稿</span>
+								: <span class="badge badge-published">已发布</span>
+							}
+						</td>
+						<td style="color:var(--text-dim);font-size:0.85rem">
+							{post.data.published.toLocaleDateString("zh-CN")}
+						</td>
+						<td>
+							{post.data.tags?.slice(0, 3).map((tag) => (
+								<span class="tag">#{tag}</span>
+							))}
+						</td>
+						<td>
+							<a href={`/admin/edit/${post.id}`} class="btn btn-sm">编辑</a>
+						</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+</AdminLayout>

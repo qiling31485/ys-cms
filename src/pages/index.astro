@@ -1,0 +1,53 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import { siteConfig } from "@/config";
+
+const allPosts = await getCollection("posts", ({ data }) => !data.draft);
+allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+const posts = allPosts.slice(0, siteConfig.pageSize);
+---
+
+<Layout>
+	<section style="margin-bottom:40px">
+		<h1>{siteConfig.title}</h1>
+		<p style="font-size:1.1rem;color:var(--text-dim)">{siteConfig.description}</p>
+		<p style="font-size:0.9rem;color:var(--text-dim);margin-top:4px">
+			共 {allPosts.length} 篇文章
+		</p>
+	</section>
+
+	<section>
+		{posts.map((post) => (
+			<article style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;display:flex;gap:16px">
+				{post.data.image && (
+					<a href={`/posts/${post.id}/`} style="flex-shrink:0">
+						<img src={post.data.image} alt="" style="width:120px;height:80px;object-fit:cover;border-radius:6px" />
+					</a>
+				)}
+				<div style="flex:1">
+				<a href={`/posts/${post.id}/`} style="display:block">
+					<h2 style="font-size:1.2rem;margin:0 0 8px;color:var(--text)">{post.data.title}</h2>
+				</a>
+				{post.data.description && (
+					<p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:8px">
+						{post.data.description}
+					</p>
+				)}
+				<div style="display:flex;gap:8px;align-items:center;font-size:0.8rem;color:var(--text-dim)">
+					<time>{post.data.published.toLocaleDateString("zh-CN")}</time>
+					{post.data.tags?.map((tag) => (
+						<span class="tag">{tag}</span>
+					))}
+				</div>
+				</div>
+			</article>
+		))}
+	</section>
+
+	{allPosts.length > siteConfig.pageSize && (
+		<div style="text-align:center;margin-top:32px">
+			<a href="/archive" class="btn">查看全部文章</a>
+		</div>
+	)}
+</Layout>

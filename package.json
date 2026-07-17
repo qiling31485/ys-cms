@@ -1,0 +1,40 @@
+{
+	"name": "ys-cms",
+	"type": "module",
+	"version": "0.1.0",
+	"private": true,
+	"description": "轻量级 Git-backed CMS — 文章存 Markdown，后台编辑，一键部署 CF",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"deploy": "astro build && npx wrangler deploy",
+		"admin": "node server.mjs",
+		"typecheck": "astro check",
+		"test": "node --test tests/*.test.mjs",
+		"test": "node --test"
+	},
+	"dependencies": {
+		"@astrojs/mdx": "^4.0.0",
+		"@astrojs/rss": "^4.0.0",
+		"@tiptap/core": "^3.27.3",
+		"@tiptap/extension-code-block-lowlight": "^3.27.3",
+		"@tiptap/extension-image": "^3.27.3",
+		"@tiptap/extension-link": "^3.27.3",
+		"@tiptap/extension-placeholder": "^3.27.3",
+		"@tiptap/extension-table": "^3.27.3",
+		"@tiptap/extension-table-cell": "^3.27.3",
+		"@tiptap/extension-table-header": "^3.27.3",
+		"@tiptap/extension-table-row": "^3.27.3",
+		"@tiptap/extension-underline": "^3.27.3",
+		"@tiptap/starter-kit": "^3.27.3",
+		"astro": "^5.0.0",
+		"lowlight": "^3.3.0",
+		"marked": "^18.0.6",
+		"turndown": "^7.2.4"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.0",
+		"wrangler": "^4.0.0"
+	}
+}

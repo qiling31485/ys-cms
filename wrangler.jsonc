@@ -1,0 +1,26 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "ys-cms",
+	"compatibility_date": "2025-08-11",
+	"compatibility_flags": ["nodejs_compat"],
+	"assets": {
+		"directory": "./dist",
+		"not_found_handling": "404-page"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "ys-cms-db",
+			"database_id": "ys-cms-db"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "POSTS",
+			"bucket_name": "ys-cms-posts"
+		}
+	],
+	"routes": [
+		{ "pattern": "ys.wiki", "custom_domain": true }
+	]
+}

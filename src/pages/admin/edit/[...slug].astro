@@ -1,0 +1,23 @@
+---
+// 编辑文章 — 客户端渲染（跳转到 /admin/new 并传递 slug）
+// 静态构建时路径未知，用 catch-all
+export async function getStaticPaths() {
+	return [{ params: { slug: "placeholder" } }];
+}
+---
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>编辑文章 - ys-cms</title>
+</head>
+<body>
+	<script>
+		const slug = location.pathname.replace("/admin/edit/", "");
+		sessionStorage.setItem("ys-cms-edit-slug", slug);
+		location.href = "/admin/new";
+	</script>
+</body>
+</html>

@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>写文章 - ys-cms</title>
+<style>
+:root { --bg:#f8f9fa; --surface:#fff; --border:#e2e5e9; --text:#1a1a2e; --text-dim:#6b7280; --primary:#2563eb; --primary-hover:#1d4ed8; --radius:8px; }
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#0b0b0f; --surface:#16161e; --border:#26263a; --text:#e4e4ed; --text-dim:#8888a0; --primary:#6366f1; --primary-hover:#818cf8; }
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+.editor-wrapper { max-width:820px; margin:0 auto; padding:0 24px; display:flex; flex-direction:column; min-height:100vh; }
+/* Header */
+.header { display:flex; align-items:center; justify-content:space-between; padding:16px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px; }
+.header-left { display:flex; align-items:center; gap:12px; }
+.header-left a { color:var(--text-dim); text-decoration:none; font-size:0.85rem; padding:4px 10px; border-radius:var(--radius); transition:all 0.15s; }
+.header-left a:hover { background:var(--surface); color:var(--text); }
+.header-left .logo { font-weight:700; color:var(--primary); font-size:1rem; }
+.header-right { display:flex; align-items:center; gap:8px; }
+.btn { padding:6px 16px; border-radius:var(--radius); font-size:0.8rem; font-weight:600; border:none; cursor:pointer; transition:all 0.15s; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-ghost { background:transparent; color:var(--text-dim); border:1px solid var(--border); }
+.btn-ghost:hover { background:var(--surface); color:var(--text); }
+.btn-success { background:#22c55e; color:#fff; }
+.btn-success:hover { filter:brightness(1.1); }
+/* Meta */
+.meta-bar { padding:16px 0 12px; display:flex; flex-direction:column; gap:10px; }
+.meta-title input { width:100%; background:transparent; border:none; color:var(--text); font-size:1.6rem; font-weight:700; outline:none; padding:4px 0; }
+.meta-title input::placeholder { color:var(--text-dim); opacity:0.5; }
+.meta-row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.meta-field { display:flex; align-items:center; gap:4px; color:var(--text-dim); font-size:0.8rem; }
+.meta-field input[type="date"] { background:var(--surface); border:1px solid var(--border); border-radius:4px; color:var(--text); padding:4px 8px; font-size:0.8rem; outline:none; }
+.meta-field input[type="text"] { background:var(--surface); border:1px solid var(--border); border-radius:4px; color:var(--text); padding:4px 8px; font-size:0.8rem; outline:none; width:160px; }
+.meta-field input:focus { border-color:var(--primary); }
+.meta-field label { display:flex; align-items:center; gap:4px; cursor:pointer; }
+.meta-field label input[type="checkbox"] { width:auto; }
+/* Toolbar */
+.toolbar { display:flex; align-items:center; gap:2px; padding:8px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); flex-wrap:wrap; }
+.toolbar .group { display:flex; gap:1px; }
+.toolbar .sep { width:1px; height:20px; background:var(--border); margin:0 6px; }
+.toolbar button { min-width:30px; height:28px; display:flex; align-items:center; justify-content:center; background:transparent; border:none; border-radius:4px; color:var(--text-dim); cursor:pointer; font-size:0.8rem; padding:0 5px; transition:all 0.1s; }
+.toolbar button:hover { background:var(--border); color:var(--text); }
+.toolbar button.active { background:var(--primary); color:#fff; }
+.toolbar .spacer { flex:1; }
+.toolbar .right { display:flex; align-items:center; gap:6px; }
+.toolbar .right .word-count { font-size:0.72rem; color:var(--text-dim); }
+.toolbar .right .save-status { font-size:0.72rem; color:#22c55e; }
+/* Editor */
+.editor-area { flex:1; padding:24px 0; min-height:60vh; }
+.ProseMirror { outline:none; font-size:1.05rem; line-height:1.85; color:var(--text); min-height:50vh; }
+.ProseMirror p { margin:0 0 0.6em; }
+.ProseMirror h1 { font-size:1.65rem; margin:1.2em 0 0.5em; font-weight:700; }
+.ProseMirror h2 { font-size:1.35rem; margin:1em 0 0.4em; font-weight:700; }
+.ProseMirror h3 { font-size:1.15rem; margin:0.8em 0 0.3em; font-weight:600; }
+.ProseMirror a { color:var(--primary); text-decoration:underline; }
+.ProseMirror code { background:var(--border); padding:1px 5px; border-radius:3px; font-size:0.85em; font-family:"JetBrains Mono",monospace; }
+.ProseMirror pre { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:16px 20px; overflow-x:auto; margin:12px 0; }
+.ProseMirror pre code { background:none; padding:0; }
+.ProseMirror blockquote { border-left:3px solid var(--primary); padding:2px 16px; margin:12px 0; color:var(--text-dim); }
+.ProseMirror img { max-width:100%; border-radius:4px; margin:12px 0; }
+.ProseMirror ul,.ProseMirror ol { padding-left:24px; margin:8px 0; }
+.ProseMirror li { margin-bottom:2px; }
+.ProseMirror hr { border:none; border-top:1px solid var(--border); margin:24px 0; }
+.ProseMirror table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.92rem; }
+.ProseMirror th,.ProseMirror td { border:1px solid var(--border); padding:8px 12px; min-width:80px; }
+.ProseMirror th { background:var(--surface); font-weight:600; }
+.ProseMirror p.is-editor-empty:first-child::before { color:var(--text-dim); content:attr(data-placeholder); float:left; height:0; pointer-events:none; opacity:0.4; }
+/* Status bar */
+.status-bar { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-top:1px solid var(--border); font-size:0.75rem; color:var(--text-dim); }
+/* Find bar */
+.find-bar { display:none; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--border); flex-wrap:wrap; }
+.find-bar.show { display:flex; }
+.find-bar input { background:var(--surface); border:1px solid var(--border); border-radius:4px; color:var(--text); padding:4px 10px; font-size:0.8rem; outline:none; }
+.find-bar input:focus { border-color:var(--primary); }
+.find-bar .count { color:var(--text-dim); font-size:0.75rem; min-width:36px; }
+.find-bar button { background:transparent; border:1px solid var(--border); border-radius:4px; color:var(--text-dim); padding:3px 10px; cursor:pointer; font-size:0.75rem; }
+.find-bar button:hover { background:var(--border); color:var(--text); }
+.find-bar .close { border:none; font-size:0.9rem; padding:2px 6px; }
+/* Modal */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:400; display:none; align-items:center; justify-content:center; }
+.modal-overlay.show { display:flex; }
+.modal { background:var(--surface); border:1px solid var(--border); border-radius:12px; width:640px; max-height:80vh; display:flex; flex-direction:column; }
+.modal-header { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--border); }
+.modal-header h2 { font-size:0.95rem; }
+.modal-header button { background:transparent; border:none; color:var(--text-dim); cursor:pointer; font-size:1.1rem; padding:4px 8px; border-radius:4px; }
+.modal-body { padding:14px 18px; overflow-y:auto; flex:1; }
+.modal-footer { padding:10px 18px; border-top:1px solid var(--border); display:flex; gap:8px; justify-content:flex-end; }
+.media-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.media-item { border:1px solid var(--border); border-radius:8px; overflow:hidden; cursor:pointer; }
+.media-item:hover { border-color:var(--primary); }
+.media-item img { width:100%; height:80px; object-fit:cover; }
+.media-item .name { padding:4px 8px; font-size:0.7rem; color:var(--text-dim); }
+/* Toast */
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px); padding:10px 24px; border-radius:8px; color:#fff; font-size:0.82rem; z-index:500; opacity:0; transition:all 0.3s; pointer-events:none; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.toast-success { background:#22c55e; }
+.toast-error { background:#ef4444; }
+.toast-info { background:var(--primary); }
+/* Drag overlay */
+.drag-overlay { position:fixed; inset:0; background:rgba(99,102,241,0.08); border:3px dashed var(--primary); z-index:490; display:none; align-items:center; justify-content:center; font-size:1.2rem; color:var(--primary); pointer-events:none; }
+.drag-overlay.show { display:flex; }
+/* Focus mode */
+.focus .header-left a:not(.logo),
+.focus .meta-row,
+.focus .toolbar,
+.focus .status-bar { display:none; }
+.focus .header { border-bottom-color:transparent; }
+/* Responsive */
+@media (max-width:640px) {
+  .editor-wrapper { padding:0 12px; }
+  .media-grid { grid-template-columns:repeat(2,1fr); }
+  .meta-field input[type="text"] { width:120px; }
+}
+</style>
+</head>
+<body>
+<div class="editor-wrapper" id="app">
+  <div class="header">
+    <div class="header-left">
+      <span class="logo">✍ ys-cms</span>
+      <a href="/admin/">仪表盘</a>
+      <a href="/admin/posts">文章</a>
+      <a href="/" target="_blank">预览站点</a>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-ghost" onclick="toggleFocus()" id="focusBtn">🎯</button>
+      <button class="btn btn-ghost" onclick="openMedia()">🖼</button>
+      <button class="btn btn-primary" onclick="save(false)">💾 保存</button>
+      <button class="btn btn-success" onclick="save(true)">📦 保存并提交</button>
+    </div>
+  </div>
+
+  <div class="meta-bar">
+    <div class="meta-title">
+      <input type="text" id="title" placeholder="输入文章标题..." autofocus/>
+    </div>
+    <div class="meta-row">
+      <div class="meta-field"><span>📅</span><input type="date" id="date"/></div>
+      <div class="meta-field"><span>🏷</span><input type="text" id="tags" placeholder="标签1, 标签2"/></div>
+      <div class="meta-field"><label><input type="checkbox" id="draft"/>草稿</label></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="group">
+      <button id="tb-bold" title="粗体 Ctrl+B"><b>B</b></button>
+      <button id="tb-italic" title="斜体 Ctrl+I"><i>I</i></button>
+      <button id="tb-underline" title="下划线 Ctrl+U"><u>U</u></button>
+      <button id="tb-strike" title="删除线"><s>S</s></button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button id="tb-h1">H1</button>
+      <button id="tb-h2">H2</button>
+      <button id="tb-h3">H3</button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button id="tb-ul" title="无序列表">≡</button>
+      <button id="tb-ol" title="有序列表">#</button>
+      <button id="tb-quote" title="引用">❝</button>
+      <button id="tb-code" title="代码块">{ }</button>
+    </div>
+    <div class="sep"></div>
+    <div class="group">
+      <button id="tb-link" title="链接">🔗</button>
+      <button id="tb-img" title="图片">🖼</button>
+      <button id="tb-table" title="表格">⊞</button>
+      <button id="tb-hr" title="分割线">━</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="right">
+      <button id="tb-find" title="查找替换">🔍</button>
+      <button id="tb-undo" title="撤销 Ctrl+Z">↩</button>
+      <button id="tb-redo" title="重做 Ctrl+Shift+Z">↪</button>
+      <span class="word-count" id="wordCount">0 字</span>
+      <span class="save-status" id="saveStatus"></span>
+    </div>
+  </div>
+
+  <div id="findBar" class="find-bar">
+    <input id="findInput" placeholder="查找..." style="flex:1"/>
+    <input id="replaceInput" placeholder="替换为..."/>
+    <span class="count" id="findCount"></span>
+    <button id="findPrev">▲</button>
+    <button id="findNext">▼</button>
+    <button id="findReplace">替换</button>
+    <button id="findReplaceAll">全部替换</button>
+    <button class="close" id="findClose">✕</button>
+  </div>
+
+  <div class="editor-area">
+    <div id="editor-el"></div>
+  </div>
+
+  <div class="status-bar">
+    <span id="sbWords">0 字</span>
+    <span id="sbPara">0 段</span>
+    <span id="sbSaveStatus"></span>
+  </div>
+</div>
+
+<div class="modal-overlay" id="mediaModal">
+  <div class="modal">
+    <div class="modal-header"><h2>🖼 媒体库</h2><button onclick="closeMedia()">✕</button></div>
+    <div class="modal-body" id="mediaBody"><div style="color:var(--text-dim);text-align:center;padding:40px">暂无图片</div></div>
+    <div class="modal-footer">
+      <button onclick="uploadMedia()" class="btn btn-ghost">📤 上传</button>
+      <button onclick="closeMedia()" class="btn btn-primary">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="drag-overlay" id="dragOverlay">🖼 松开以上传图片</div>
+<div class="toast" id="toast"></div>
+
+<script>
+import { createEditor, ensureCodeBlockExtension, htmlToMarkdown, markdownToHtml } from "../../lib/editor";
+
+const $ = id => document.getElementById(id);
+const API = location.origin.includes("localhost") ? "http://localhost:3000" : location.origin;
+const TOKEN = localStorage.getItem("ys-cms-token") || "";
+const slugRaw = location.pathname.replace("/admin/new","").replace("/admin/edit/","") || sessionStorage.getItem("ys-cms-edit-slug") || "";
+const isEdit = location.pathname.startsWith("/admin/edit/");
+let curSlug = slugRaw;
+let saveTimer = null;
+
+const editor = createEditor($("editor-el"), "开始写文章...");
+window.editor = editor;
+
+// Load post for editing
+if (isEdit && slugRaw) { loadPost(); }
+async function loadPost() {
+  try {
+    const r = await fetch(API+"/api/posts/"+slugRaw);
+    if (r.ok) {
+      const d = await r.json();
+      $("title").value = d.title||"";
+      $("date").value = d.published ? d.published.split("T")[0] : "";
+      $("tags").value = Array.isArray(d.tags) ? d.tags.join(", ") : "";
+      $("draft").checked = d.draft || false;
+      if (d.content) {
+        const isMarkdown = !/<[a-z][\s\S]*>/i.test(d.content);
+        const html = isMarkdown ? await markdownToHtml(d.content) : d.content;
+        editor.commands.setContent(html);
+      }
+      curSlug = d.slug;
+    }
+  } catch(e) {}
+}
+
+// Toolbar
+function tb(id, action, isActive) {
+  const btn = $(id);
+  if (!btn) return;
+  btn.onclick = () => { action(); editor.commands.focus(); };
+  const update = () => btn.classList.toggle("active", isActive && isActive());
+  editor.on("selectionUpdate", update);
+  editor.on("update", update);
+}
+tb("tb-bold", () => editor.chain().toggleBold().run(), () => editor.isActive("bold"));
+tb("tb-italic", () => editor.chain().toggleItalic().run(), () => editor.isActive("italic"));
+tb("tb-underline", () => editor.chain().toggleUnderline().run(), () => editor.isActive("underline"));
+tb("tb-strike", () => editor.chain().toggleStrike().run(), () => editor.isActive("strike"));
+tb("tb-h1", () => editor.chain().toggleHeading({level:1}).run(), () => editor.isActive("heading",{level:1}));
+tb("tb-h2", () => editor.chain().toggleHeading({level:2}).run(), () => editor.isActive("heading",{level:2}));
+tb("tb-h3", () => editor.chain().toggleHeading({level:3}).run(), () => editor.isActive("heading",{level:3}));
+tb("tb-ul", () => editor.chain().toggleBulletList().run(), () => editor.isActive("bulletList"));
+tb("tb-ol", () => editor.chain().toggleOrderedList().run(), () => editor.isActive("orderedList"));
+tb("tb-quote", () => editor.chain().toggleBlockquote().run(), () => editor.isActive("blockquote"));
+tb("tb-code", async () => {
+  await ensureCodeBlockExtension(editor);
+  editor.chain().toggleCodeBlock().run();
+}, () => editor.isActive("codeBlock"));
+tb("tb-undo", () => editor.chain().undo().run());
+tb("tb-redo", () => editor.chain().redo().run());
+tb("tb-hr", () => editor.chain().setHorizontalRule().run());
+
+// Link
+$("tb-link").onclick = () => {
+  const url = prompt("链接 URL:");
+  if (url) editor.chain().focus().setLink({ href: url }).run();
+};
+
+// Image
+$("tb-img").onclick = () => {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    const fd = new FormData(); fd.append("file", f);
+    try {
+      const r = await fetch(API+"/api/upload", {method:"POST", headers:{"Authorization":`Bearer ${TOKEN}`}, body:fd});
+      if (!r.ok) throw Error();
+      const d = await r.json();
+      editor.chain().focus().setImage({ src: d.url }).run();
+      showToast("✅ 已插入");
+    } catch(e) { showToast("❌ 上传失败","error"); }
+  };
+  inp.click();
+};
+
+// Table
+$("tb-table").onclick = () => {
+  const c = prompt("列数:", 3), r = prompt("行数:", 3);
+  if (c && r) editor.chain().focus().insertTable({ rows: +r, cols: +c, withHeaderRow: true }).run();
+};
+
+// Word count & status
+function updateStats() {
+  const t = editor.state.doc.textContent || "";
+  const cn = (t.match(/[\u4e00-\u9fa5]/g)||[]).length;
+  const en = (t.match(/[a-zA-Z]+/g)||[]).length;
+  const words = cn + en;
+  const paras = t.split("\n").filter(l => l.trim()).length || 1;
+  $("wordCount").textContent = words + " 字";
+  $("sbWords").textContent = words + " 字";
+  $("sbPara").textContent = paras + " 段";
+}
+editor.on("update", () => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(updateStats, 100);
+});
+editor.on("selectionUpdate", updateStats);
+updateStats();
+
+// Keyboard shortcuts
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey||e.metaKey) && e.key === "s") { e.preventDefault(); save(false); }
+  if ((e.ctrlKey||e.metaKey) && e.key === "f") { e.preventDefault(); toggleFind(); }
+  if (e.key === "Escape") { closeFind(); }
+});
+
+// Find & Replace
+let findMatches = [], findIndex = -1;
+function toggleFind() { $("findBar").classList.toggle("show"); if ($("findBar").classList.contains("show")) $("findInput").focus(); else clearFindHighlight(); }
+$("tb-find").onclick = toggleFind;
+$("findClose").onclick = closeFind;
+function closeFind() { $("findBar").classList.remove("show"); clearFindHighlight(); }
+$("findInput").oninput = doFind;
+$("findInput").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); findNext(); } };
+$("findNext").onclick = findNext;
+$("findPrev").onclick = findPrev;
+$("findReplace").onclick = doReplace;
+$("findReplaceAll").onclick = doReplaceAll;
+
+function doFind() {
+  clearFindHighlight();
+  const q = $("findInput").value;
+  if (!q) { $("findCount").textContent = ""; findMatches = []; return; }
+  const text = editor.state.doc.textContent;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"), "gi");
+  findMatches = [];
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    findMatches.push({ from: m.index, to: m.index + m[0].length });
+  }
+  findIndex = findMatches.length > 0 ? 0 : -1;
+  $("findCount").textContent = findMatches.length > 0 ? `1/${findMatches.length}` : "0/0";
+  if (findMatches.length > 0) highlightFind(findIndex);
+}
+function highlightFind(idx) {
+  clearFindHighlight();
+  if (findMatches.length === 0) return;
+  const { from, to } = findMatches[idx];
+  const $el = editor.view.dom;
+  const iter = document.createNodeIterator($el, NodeFilter.SHOW_TEXT);
+  let node, pos = 0;
+  while ((node = iter.nextNode())) {
+    const len = node.textContent.length;
+    const start = Math.max(0, from - pos);
+    const end = Math.min(len, to - pos);
+    if (start < end) {
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, end);
+      const mark = document.createElement("mark");
+      mark.style.background = "#facc15";
+      mark.style.color = "#000";
+      mark.style.padding = "1px 0";
+      mark.style.borderRadius = "2px";
+      range.surroundContents(mark);
+    }
+    pos += len;
+    if (pos > to) break;
+  }
+  $("findCount").textContent = `${idx+1}/${findMatches.length}`;
+}
+function clearFindHighlight() {
+  $("findBar").querySelectorAll("mark").forEach(m => {
+    const p = m.parentNode;
+    if (p) { p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }
+  });
+}
+function findNext() {
+  if (findMatches.length === 0) return;
+  findIndex = (findIndex + 1) % findMatches.length;
+  highlightFind(findIndex);
+}
+function findPrev() {
+  if (findMatches.length === 0) return;
+  findIndex = (findIndex - 1 + findMatches.length) % findMatches.length;
+  highlightFind(findIndex);
+}
+function doReplace() {
+  if (findIndex < 0 || findMatches.length === 0) return;
+  clearFindHighlight();
+  const { from, to } = findMatches[findIndex];
+  const rText = $("replaceInput").value;
+  editor.view.dispatch(editor.state.tr.replaceWith(from, to, editor.state.schema.text(rText)));
+  doFind();
+}
+function doReplaceAll() {
+  const q = $("findInput").value, rText = $("replaceInput").value;
+  if (!q) return;
+  clearFindHighlight();
+  const qEscaped = q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const re = new RegExp(qEscaped, "gi");
+  const text = editor.state.doc.textContent;
+  let shift = 0;
+  let tr = editor.state.tr;
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    const from = match.index + shift;
+    const to = from + match[0].length;
+    tr = tr.replaceWith(from, to, editor.state.schema.text(rText));
+    shift += rText.length - match[0].length;
+  }
+  if (shift > 0) editor.view.dispatch(tr);
+  $("findCount").textContent = shift > 0 ? "已替换" : "无匹配";
+  findMatches = [];
+}
+
+// Focus mode
+function toggleFocus() {
+  $("app").classList.toggle("focus");
+  $("focusBtn").textContent = $("app").classList.contains("focus") ? "🎯 退出" : "🎯";
+}
+window.toggleFocus = toggleFocus;
+
+// Media
+window.openMedia = () => { $("mediaModal").classList.add("show"); loadMedia(); };
+window.closeMedia = () => { $("mediaModal").classList.remove("show"); };
+async function loadMedia() {
+  try {
+    const r = await fetch(API+"/api/uploads");
+    if (!r.ok) return;
+    const imgs = await r.json();
+    const b = $("mediaBody");
+    if (!imgs.length) { b.innerHTML='<div style="color:var(--text-dim);text-align:center;padding:40px">暂无图片</div>'; return; }
+    b.innerHTML = '<div class="media-grid">' + imgs.map(f => {
+      const src = f.url.replace(/"/g, "&quot;");
+      const name = (f.name || "").replace(/"/g, "&quot;");
+      return `<div class="media-item" onclick="insertImg('${src}')"><img src="${src}" alt="${name}"/><div class="name">${name}</div></div>`;
+    }).join("") + '</div>';
+  } catch(e) { $("mediaBody").innerHTML='<div style="color:var(--text-dim);text-align:center;padding:40px">需要启动 server.mjs</div>'; }
+}
+window.insertImg = (u) => { editor.chain().focus().setImage({ src: u }).run(); closeMedia(); };
+window.uploadMedia = () => {
+  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
+  i.onchange = async () => {
+    const f = i.files[0]; if (!f) return;
+    const fd = new FormData(); fd.append("file", f);
+    try {
+      const r = await fetch(API+"/api/upload", {method:"POST", headers:{"Authorization":`Bearer ${TOKEN}`}, body:fd});
+      if (!r.ok) throw Error();
+      loadMedia(); showToast("✅ 已上传");
+    } catch(e) { showToast("❌ 上传失败","error"); }
+  };
+  i.click();
+};
+
+// Drag & drop
+document.addEventListener("dragover", e => { e.preventDefault(); $("dragOverlay").classList.add("show"); });
+document.addEventListener("dragleave", e => { if (!e.relatedTarget || e.relatedTarget === document.documentElement) $("dragOverlay").classList.remove("show"); });
+document.addEventListener("drop", async e => {
+  e.preventDefault(); $("dragOverlay").classList.remove("show");
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith("image/")) {
+    const fd = new FormData(); fd.append("file", f);
+    try {
+      const r = await fetch(API+"/api/upload", {method:"POST", headers:{"Authorization":`Bearer ${TOKEN}`}, body:fd});
+      if (!r.ok) throw Error();
+      const d = await r.json();
+      editor.chain().focus().setImage({ src: d.url }).run();
+      showToast("✅ 已插入");
+    } catch(e) { showToast("❌ 上传失败","error"); }
+  }
+});
+
+// Save - convert to Markdown using turndown (dynamically imported)
+window.save = async (withCommit) => {
+  const title = $("title").value.trim();
+  if (!title) { showToast("请输入标题","error"); $("title").focus(); return; }
+
+  const html = editor.getHTML();
+  const markdown = await htmlToMarkdown(html);
+
+  const data = {
+    slug: curSlug || title.replace(/[^\w\u4e00-\u9fa5]+/g,"-").replace(/^-|-$/g,"").substring(0,80)||"post",
+    title: title,
+    published: $("date").value || new Date().toISOString().split("T")[0],
+    description: "",
+    tags: $("tags").value.split(",").map(t => t.trim()).filter(Boolean),
+    image: "",
+    draft: $("draft").checked,
+    content: markdown,
+    format: "markdown",
+  };
+
+  try {
+    const r = await fetch(API+"/api/posts", {method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${TOKEN}`}, body:JSON.stringify(data)});
+    if (!r.ok) throw Error("保存失败");
+    const result = await r.json();
+    curSlug = result.slug;
+    const msg = "已保存 " + new Date().toLocaleTimeString();
+    $("saveStatus").textContent = withCommit ? "✅ " + msg : msg;
+    $("sbSaveStatus").textContent = msg;
+    showToast(withCommit ? "✅ 已保存并提交" : "✅ 已保存");
+    if (!isEdit && !location.pathname.includes("/admin/edit/")) {
+      history.replaceState(null, "", "/admin/new?" + new URLSearchParams({slug: result.slug}).toString());
+    }
+  } catch(e) { showToast("❌ "+e.message,"error"); }
+};
+
+function showToast(msg, type = "success") {
+  const e = $("toast");
+  e.textContent = msg;
+  e.className = "toast toast-" + (type||"success") + " show";
+  setTimeout(() => e.classList.remove("show"), 3000);
+}
+
+// Init
+$("date").value = new Date().toISOString().split("T")[0];
+$("mediaModal").onclick = (e) => { if (e.target === e.currentTarget) closeMedia(); };
+updateStats();
+</script>
+</body>
+</html>

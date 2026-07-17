@@ -1,0 +1,130 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+
+export async function getStaticPaths() {
+	const posts = await getCollection("posts", ({ data }) => !data.draft);
+	return posts.map((entry) => ({
+		params: { slug: entry.id },
+		props: { id: entry.id },
+	}));
+}
+
+const { id } = Astro.props;
+const [entry] = await getCollection("posts", (p) => p.id === id);
+if (!entry) throw new Error(`Post ${id} not found`);
+const { Content } = await render(entry);
+---
+
+<Layout title={entry.data.title} description={entry.data.description}>
+	<article>
+		<header style="margin-bottom:32px">
+			<h1 style="font-size:2rem">{entry.data.title}</h1>
+			<div style="display:flex;gap:12px;align-items:center;margin-top:8px;color:var(--text-dim);font-size:0.9rem">
+				<time>{entry.data.published.toLocaleDateString("zh-CN", {
+					year: "numeric", month: "long", day: "numeric"
+				})}</time>
+				{entry.data.tags?.map((tag) => (
+					<span class="tag">{tag}</span>
+				))}
+			</div>
+		</header>
+		<div class="content">
+			<Content />
+		</div>
+	</article>
+
+	<section class="comments" style="margin-top:48px;padding-top:32px;border-top:1px solid var(--border)">
+		<h3 style="font-size:1.1rem;margin-bottom:16px">💬 评论</h3>
+		<div id="comments-list" style="margin-bottom:20px">
+			<p style="color:var(--text-dim)">加载中...</p>
+		</div>
+		<form id="comment-form" onsubmit="return submitComment(event)" style="display:flex;flex-direction:column;gap:8px;max-width:500px">
+			<input type="text" id="comment-name" placeholder="你的昵称" required style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:0.9rem"/>
+			<textarea id="comment-content" placeholder="写下你的评论..." required style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:0.9rem;min-height:80px;resize:vertical"></textarea>
+			<button type="submit" style="padding:8px 20px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.85rem;align-self:flex-start">发表评论</button>
+		</form>
+	</section>
+</Layout>
+
+<script is:inline>
+const slug = location.pathname.replace("/posts/","").replace("/","");
+const API = location.origin.includes("localhost") ? "http://localhost:3000" : location.origin;
+
+async function loadComments() {
+	try {
+		const r = await fetch(API+"/api/comments?post_slug="+slug);
+		if (!r.ok) return;
+		const comments = await r.json();
+		const list = document.getElementById("comments-list");
+		const approved = comments.filter(c => c.post_slug === slug && c.approved);
+		if (approved.length === 0) {
+			list.innerHTML = '<p style="color:var(--text-dim);font-size:0.9rem">暂无评论</p>';
+			return;
+		}
+		list.innerHTML = approved.map(c => {
+			const div = document.createElement("div");
+			div.style.cssText = "padding:12px 0;border-bottom:1px solid var(--border)";
+			const header = document.createElement("div");
+			header.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:4px";
+			const name = document.createElement("span");
+			name.style.cssText = "font-weight:600;font-size:0.9rem";
+			name.textContent = c.author_name;
+			const time = document.createElement("span");
+			time.style.cssText = "color:var(--text-dim);font-size:0.75rem";
+			time.textContent = new Date(c.created_at).toLocaleDateString("zh-CN");
+			header.appendChild(name); header.appendChild(time);
+			const body = document.createElement("p");
+			body.style.cssText = "font-size:0.9rem;color:var(--text);line-height:1.6";
+			body.textContent = c.content;
+			div.appendChild(header); div.appendChild(body);
+			return div.outerHTML;
+		}).join("");
+	} catch(e) {}
+}
+
+async function submitComment(e) {
+	e.preventDefault();
+	const name = document.getElementById("comment-name").value.trim();
+	const content = document.getElementById("comment-content").value.trim();
+	if (!name || !content) return;
+	try {
+		const r = await fetch(API+"/api/comments", {
+			method:"POST", headers:{"Content-Type":"application/json"},
+			body:JSON.stringify({ post_slug: slug, author_name: name, content }),
+		});
+		if (!r.ok) throw Error();
+		document.getElementById("comment-content").value = "";
+		alert("✅ 评论已提交，审核通过后将显示");
+	} catch(e) { alert("❌ 提交失败，请稍后重试"); }
+}
+
+loadComments();
+</script>
+
+<style is:global>
+	.content { line-height: 1.8; font-size: 1rem; }
+	.content h2 { font-size: 1.5rem; margin-top: 40px; margin-bottom: 12px; }
+	.content h3 { font-size: 1.2rem; margin-top: 28px; margin-bottom: 8px; }
+	.content p { margin-bottom: 16px; }
+	.content a { color: var(--primary); text-decoration: underline; }
+	.content pre {
+		background: #111; border: 1px solid var(--border);
+		border-radius: var(--radius); padding: 16px; overflow-x: auto;
+		font-size: 0.85rem; margin-bottom: 16px;
+	}
+	.content code { font-family: "JetBrains Mono", monospace; font-size: 0.85em; }
+	.content pre code { background: none; padding: 0; }
+	.content img { max-width: 100%; border-radius: var(--radius); margin: 16px 0; }
+	.content blockquote {
+		border-left: 3px solid var(--primary); padding-left: 16px;
+		color: var(--text-muted); margin: 16px 0;
+	}
+	.content ul, .content ol { padding-left: 24px; margin-bottom: 16px; }
+	.content li { margin-bottom: 4px; }
+	.content table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+	.content th, .content td {
+		border: 1px solid var(--border); padding: 8px 12px; text-align: left;
+	}
+	.content th { background: var(--bg-card); }
+</style>

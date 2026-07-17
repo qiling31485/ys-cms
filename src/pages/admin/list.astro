@@ -1,0 +1,109 @@
+---
+// 管理后台文章列表 — 调用本地 API 获取数据
+// 注意: 此页面需要在本地服务器运行（pnpm run admin）
+// 也可以直接访问 http://localhost:3000/admin/posts
+---
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>文章管理 - ys-cms</title>
+	<style>
+		* { margin: 0; padding: 0; box-sizing: border-box; }
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+			background: #0f0f0f; color: #e4e4e7; min-height: 100vh;
+		}
+		.sidebar {
+			position: fixed; left: 0; top: 0; bottom: 0; width: 220px;
+			background: #18181b; border-right: 1px solid #27272a; padding: 24px 16px;
+		}
+		.sidebar h2 { font-size: 1rem; margin-bottom: 20px; color: #e4e4e7; }
+		.sidebar a {
+			display: block; padding: 8px 12px; margin-bottom: 4px;
+			color: #a1a1aa; text-decoration: none; border-radius: 6px; font-size: 0.9rem;
+		}
+		.sidebar a:hover, .sidebar a.active { background: #27272a; color: #e4e4e7; }
+		.main { margin-left: 220px; padding: 24px 32px; }
+		.main h1 { font-size: 1.5rem; margin-bottom: 24px; }
+		.btn {
+			display: inline-block; padding: 6px 16px; border-radius: 6px;
+			background: #6366f1; color: #fff; border: none; cursor: pointer;
+			font-size: 0.85rem; text-decoration: none;
+		}
+		.btn:hover { background: #818cf8; }
+		.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+		.card { background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 0; }
+		table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+		th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #27272a; }
+		th { color: #a1a1aa; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+		td { color: #e4e4e7; }
+		.badge { padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+		.badge-draft { background: #f59e0b33; color: #f59e0b; }
+		.toolbar { margin-bottom: 16px; }
+		.loading { color: #a1a1aa; padding: 40px; text-align: center; }
+	</style>
+</head>
+<body>
+	<div class="sidebar">
+		<h2>📝 ys-cms</h2>
+		<a href="/admin/">📊 仪表盘</a>
+		<a href="/admin/posts" class="active">📄 文章管理</a>
+		<a href="/admin/new">✏️ 写文章</a>
+		<a href="/" target="_blank">👁 查看站点</a>
+	</div>
+	<div class="main">
+		<h1>文章管理</h1>
+		<div class="toolbar">
+			<a href="/admin/new" class="btn">✏️ 写新文章</a>
+		</div>
+		<div class="card">
+			<div class="loading" id="loading">加载文章列表...</div>
+			<table id="table" style="display:none">
+				<thead>
+					<tr>
+						<th style="width:60px">封面</th>
+						<th>标题</th>
+						<th>状态</th>
+						<th>日期</th>
+						<th>标签</th>
+						<th>操作</th>
+					</tr>
+				</thead>
+				<tbody id="tbody"></tbody>
+			</table>
+		</div>
+	</div>
+	<script>
+		fetch("http://localhost:3000/api/posts")
+			.then((r) => r.json())
+			.then((posts) => {
+				document.getElementById("loading").style.display = "none";
+				const table = document.getElementById("table");
+				table.style.display = "";
+				const tbody = document.getElementById("tbody");
+				if (posts.length === 0) {
+					tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#a1a1aa;padding:20px">暂无文章</td></tr>';
+					return;
+				}
+				posts.forEach((post) => {
+					const tr = document.createElement("tr");
+					tr.innerHTML = `
+						<td>${post.image ? '<img src="' + post.image + '" alt="" style="width:48px;height:32px;object-fit:cover;border-radius:4px"/>' : '<span style="color:#52525b;font-size:0.75rem">无</span>'}</td>
+						<td><a href="/admin/edit/${post.slug}" style="color:#e4e4e7">${post.title}</a></td>
+						<td>${post.draft ? '<span class="badge badge-draft">草稿</span>' : '<span style="color:#22c55e">已发布</span>'}</td>
+						<td style="color:#a1a1aa;font-size:0.85rem">${post.published || "-"}</td>
+						<td>-</td>
+						<td><a href="/admin/edit/${post.slug}" class="btn btn-sm">编辑</a></td>
+					`;
+					tbody.appendChild(tr);
+				});
+			})
+			.catch(() => {
+				document.getElementById("loading").textContent = "❌ 无法连接本地 API 服务 (localhost:3000)。请先运行 node server.mjs";
+			});
+	</script>
+</body>
+</html>
