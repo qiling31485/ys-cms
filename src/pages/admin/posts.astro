@@ -9,12 +9,15 @@ allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 <AdminLayout>
 	<h1>文章管理</h1>
 	<p class="page-desc">共 {allPosts.length} 篇文章</p>
-	<div style="margin-bottom:16px">
+	<div style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
 		<a href="/admin/new" class="btn">✏️ 写新文章</a>
+		<span style="flex:1"></span>
+		<button class="btn btn-sm filter-btn active" data-filter="all" onclick="filterPosts('all')">全部</button>
+		<button class="btn btn-sm filter-btn" data-filter="published" onclick="filterPosts('published')">已发布</button>
+		<button class="btn btn-sm filter-btn" data-filter="draft" onclick="filterPosts('draft')">草稿</button>
 	</div>
 	<div class="card" style="overflow-x:auto">
 		<table style="min-width:500px">
-			<thead>
 			<thead>
 				<tr>
 				<th style="width:60px" class="hide-mobile">封面</th>
@@ -39,7 +42,7 @@ allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 					</tr>
 				)}
 				{allPosts.length > 0 && allPosts.map((post) => (
-					<tr>
+					<tr data-status={post.data.draft ? "draft" : "published"}>
 						<td class="hide-mobile">
 							{post.data.image
 								? <img src={post.data.image} alt="" style="width:48px;height:32px;object-fit:cover;border-radius:4px" />
@@ -76,7 +79,20 @@ allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
 </AdminLayout>
 
 <style>
+.filter-btn { background:transparent; border:1px solid var(--border); color:var(--text-dim); cursor:pointer; transition:all 0.15s; }
+.filter-btn.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+.filter-btn:hover:not(.active) { border-color:var(--primary); color:var(--text); }
 @media (max-width: 640px) {
 	.hide-mobile { display: none !important; }
 }
 </style>
+
+<script>
+function filterPosts(filter) {
+	document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === filter));
+	document.querySelectorAll("tbody tr").forEach(row => {
+		const status = row.dataset.status;
+		row.style.display = !filter || filter === "all" || status === filter ? "" : "none";
+	});
+}
+</script>
