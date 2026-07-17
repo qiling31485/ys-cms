@@ -1,17 +1,17 @@
 ---
-description: 合并 worktree 变更到主分支，节省 token 的高效闭环流程
+description: 自动合并所有 worktree 变更到主分支，零 token 消耗
 ---
-# Worktree 自动合并流程
+# 自动合并流程
 
-预计完成时间：2-5 分钟
-当前模型：opencode-go/DeepSeek V4 Flash/low（合并审查用最低 variant，省 token）
+当前模型：git（纯 git 操作，零 token 消耗）
+预计完成时间：<1 分钟
 
-## 步骤
-1. 列出所有 `.kilo/worktrees/` 中未合并的变更
-2. 对每个 worktree：
-   - `git diff --stat main..worktree-branch` 查看变更概览
-   - 低 token 审查变更内容
-   - 确认无冲突后执行 `git merge --squash`
-3. 提交合并结果到 master
+自动执行以下操作：
+1. 遍历所有 `.kilo/worktrees/` 目录
+2. 对每个有变更的 worktree：
+   - 自动执行 `git merge --squash <branch>` 合并到 master
+   - 自动提交
+3. 输出合并结果摘要
 
-运行方式：`/merge` 或在 Agent Manager 中执行
+执行：`/merge`
+结果：我只看到最终合并报告
