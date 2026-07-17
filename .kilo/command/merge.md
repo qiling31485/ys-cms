@@ -1,5 +1,5 @@
 ---
-description: 自动合并所有 worktree 变更到主分支，零 token 消耗
+description: 自动合并/清理 worktree，零 token 消耗
 ---
 # 自动合并流程
 
@@ -8,10 +8,11 @@ description: 自动合并所有 worktree 变更到主分支，零 token 消耗
 
 自动执行以下操作：
 1. 遍历所有 `.kilo/worktrees/` 目录
-2. 对每个有变更的 worktree：
-   - 自动执行 `git merge --squash <branch>` 合并到 master
-   - 自动提交
-3. 输出合并结果摘要
+2. 对每个 worktree：
+   - 有变更 → `git merge --squash` 合并到 master 并提交
+   - **无变更（已完成的建议类任务）→ 自动删除 worktree 和分支**
+3. 清理 agent-manager.json 中的失效条目
+4. 输出合并/清理结果摘要
 
 执行：`/merge`
-结果：我只看到最终合并报告
+结果：我只看到最终报告

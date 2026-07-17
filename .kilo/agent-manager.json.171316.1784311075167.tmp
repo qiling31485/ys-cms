@@ -1,0 +1,170 @@
+{
+  "worktrees": {
+    "wt-1784307911356-1": {
+      "branch": "code-review-3",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\code-review-3",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:05:11.356Z",
+      "label": "code review 3",
+      "branchOwned": true
+    },
+    "wt-1784307915267-2": {
+      "branch": "test-write-3",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\test-write-3",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:05:15.267Z",
+      "label": "test write 3",
+      "branchOwned": true
+    },
+    "wt-1784307918673-3": {
+      "branch": "perf-opt-3",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\perf-opt-3",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:05:18.673Z",
+      "label": "perf opt 3",
+      "branchOwned": true
+    },
+    "wt-1784309748308-4": {
+      "branch": "review-gitignore",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\review-gitignore",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:35:48.308Z",
+      "label": "review gitignore",
+      "branchOwned": true
+    },
+    "wt-1784309751823-5": {
+      "branch": "test-gitignore",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\test-gitignore",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:35:51.823Z",
+      "label": "test gitignore",
+      "branchOwned": true
+    },
+    "wt-1784309899505-6": {
+      "branch": "review-gitignore-2",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\review-gitignore-2",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:38:19.505Z",
+      "label": "gitignore",
+      "branchOwned": true
+    },
+    "wt-1784309902974-7": {
+      "branch": "test-gitignore-2",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\test-gitignore-2",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:38:22.974Z",
+      "label": "gitignore",
+      "branchOwned": true
+    },
+    "wt-1784309999942-8": {
+      "branch": "review-gitignore-3",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\review-gitignore-3",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:39:59.942Z",
+      "label": "gitignore",
+      "branchOwned": true
+    },
+    "wt-1784310303503-9": {
+      "branch": "review-gitignore-4",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\review-gitignore-4",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:45:03.503Z",
+      "label": "gitignore",
+      "branchOwned": true
+    },
+    "wt-1784310306828-10": {
+      "branch": "test-gitignore-3",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\test-gitignore-3",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:45:06.828Z",
+      "label": "gitignore",
+      "branchOwned": true
+    },
+    "wt-1784310553902-11": {
+      "branch": "review-dashboard",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\review-dashboard",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:49:13.902Z",
+      "label": "review dashboard",
+      "branchOwned": true
+    },
+    "wt-1784310557284-12": {
+      "branch": "test-dashboard",
+      "path": "c:\\Users\\qiling\\Desktop\\ys-cms\\.kilo\\worktrees\\test-dashboard",
+      "parentBranch": "master",
+      "createdAt": "2026-07-17T17:49:17.284Z",
+      "label": "test dashboard",
+      "branchOwned": true
+    }
+  },
+  "sessions": {
+    "ses_08ef5eaa4ffeqiKVv6FscbLT29": {
+      "worktreeId": "wt-1784307911356-1",
+      "createdAt": "2026-07-17T17:05:14.096Z"
+    },
+    "ses_08ef5dd95ffeaGoxrFMnl96DNO": {
+      "worktreeId": "wt-1784307915267-2",
+      "createdAt": "2026-07-17T17:05:17.437Z"
+    },
+    "ses_08ef5d005ffedJjwRJyA0X3g1B": {
+      "worktreeId": "wt-1784307918673-3",
+      "createdAt": "2026-07-17T17:05:20.905Z"
+    },
+    "ses_08ed9e4f1ffeY8WDjnZBBa6sQx": {
+      "worktreeId": "wt-1784309748308-4",
+      "createdAt": "2026-07-17T17:35:50.561Z"
+    },
+    "ses_08ed9d6f7ffelJJNllfz1RisLL": {
+      "worktreeId": "wt-1784309751823-5",
+      "createdAt": "2026-07-17T17:35:54.148Z"
+    },
+    "ses_08ed7969effe7S8emevBm9WRaW": {
+      "worktreeId": "wt-1784309899505-6",
+      "createdAt": "2026-07-17T17:38:21.681Z"
+    },
+    "ses_08ed7875effeibzC1s6Cy0AkiY": {
+      "worktreeId": "wt-1784309902974-7",
+      "createdAt": "2026-07-17T17:38:25.588Z"
+    },
+    "ses_08ed60eabffeKfzcBcRPCb14FW": {
+      "worktreeId": "wt-1784309999942-8",
+      "createdAt": "2026-07-17T17:40:02.020Z"
+    },
+    "ses_08ed16cfbffehaZQ5y9nf5Fz10": {
+      "worktreeId": "wt-1784310303503-9",
+      "createdAt": "2026-07-17T17:45:05.559Z"
+    },
+    "ses_08ed15ed9ffeoh24qxCJtyAUbv": {
+      "worktreeId": "wt-1784310306828-10",
+      "createdAt": "2026-07-17T17:45:09.173Z"
+    },
+    "ses_08ecd9aedffeuBu0s4S3EI3LNP": {
+      "worktreeId": "wt-1784310553902-11",
+      "createdAt": "2026-07-17T17:49:15.936Z"
+    },
+    "ses_08ecd8cacffeAcGi81uXcVgSe0": {
+      "worktreeId": "wt-1784310557284-12",
+      "createdAt": "2026-07-17T17:49:19.589Z"
+    }
+  },
+  "tabOrder": {
+    "local": [
+      "pending:51a2ce66-6195-4345-b713-b56c77ae3e13"
+    ]
+  },
+  "worktreeOrder": [
+    "wt-1784307911356-1",
+    "wt-1784307915267-2",
+    "wt-1784307918673-3",
+    "wt-1784309748308-4",
+    "wt-1784309751823-5",
+    "wt-1784309899505-6",
+    "wt-1784309902974-7",
+    "wt-1784309999942-8",
+    "wt-1784310303503-9",
+    "wt-1784310306828-10",
+    "wt-1784310553902-11",
+    "wt-1784310557284-12"
+  ],
+  "sessionsCollapsed": true
+}
