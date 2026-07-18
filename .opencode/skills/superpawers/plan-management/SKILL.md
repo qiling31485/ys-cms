@@ -1,7 +1,6 @@
----
+﻿---
 name: plan-management
-description: Use when inspecting many SuperPawers specs or plans, especially to find active, stale, ambiguous, uncovered, or completed work - 计划管理：查看/检查所有计划状态
----
+description: 计划管理：查看/检查所有计划状态
 
 # Plan Management
 

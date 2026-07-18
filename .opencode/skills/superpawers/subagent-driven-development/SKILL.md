@@ -1,6 +1,6 @@
----
+﻿---
 name: subagent-driven-development
-description: Use when a task list exists or is being created for multi-step implementation work, whether from a formal plan or an ad-hoc breakdown - 子agent开发：自动编排 researcher → implementer → reviewer → verifier
+description: 子agent开发：自动编排 researcher → implementer → reviewer → verifier
 ---
 
 # Subagent-Driven Development
@@ -241,7 +241,7 @@ After all task gates pass:
    implementation defect to its affected prior task or coherent unit, then resume
    that unit's usable implementer `task_id`. If it is unavailable or the defect is
    cross-cutting, use the canonical bounded replacement with affected requirements,
-   evidence, and diff; never assume an unidentified “same task” or substitute
+   evidence, and diff; never assume an unidentified “same task�?or substitute
    substantial inline repair. Route an unclear defect to
    `superpawers:systematic-debugging`. Route an environmental or external blocker
    to honest reporting and human decision, and hold lifecycle, worktree, and
@@ -293,15 +293,15 @@ do not weaken, duplicate, or reinvent their mechanics here.
 
 ## Canonical Contracts
 
-- `superpawers:use-superpawers-subagents` — role mapping and delegation gate
-- `superpawers:using-git-branches` — approved branch, clean baseline, and branch
+- `superpawers:use-superpawers-subagents` �?role mapping and delegation gate
+- `superpawers:using-git-branches` �?approved branch, clean baseline, and branch
   confirmation mechanics
-- `superpawers:test-driven-development` — detailed Test-first RED/GREEN execution
-- `superpawers:plan-management` — formal plan/spec lifecycle check
-- `implementer.template.md` — bounded implementation and report contract
-- `reviewer.template.md` — review input, finding gate, and output contract
-- `verifier.template.md` — independent verification contract
-- `superpawers:requesting-code-review` — standalone or milestone review
-- `superpawers:verification-before-completion` — evidence before completion
-- `superpawers:finishing-a-development-branch` — completion choices and side
+- `superpawers:test-driven-development` �?detailed Test-first RED/GREEN execution
+- `superpawers:plan-management` �?formal plan/spec lifecycle check
+- `implementer.template.md` �?bounded implementation and report contract
+- `reviewer.template.md` �?review input, finding gate, and output contract
+- `verifier.template.md` �?independent verification contract
+- `superpawers:requesting-code-review` �?standalone or milestone review
+- `superpawers:verification-before-completion` �?evidence before completion
+- `superpawers:finishing-a-development-branch` �?completion choices and side
   effects

@@ -1,7 +1,6 @@
----
+﻿---
 name: test-driven-development
-description: Use after the owning workflow classifies work as Test-first, before writing implementation code - TDD模式：先写测试再写实现代码
----
+description: TDD模式：先写测试再写实现代码
 
 # Test-Driven Development (TDD)
 
@@ -31,7 +30,7 @@ Retain the relevant RED and GREEN test output as evidence for the task.
 ## Example
 
 ```text
-RED — failing test
+RED �?failing test
 given an empty display name
 when create_profile is called
 then the result error is "display name is required"
@@ -42,7 +41,7 @@ minimal implementation
 when display_name is empty
   return an error "display name is required"
 
-GREEN — rerun the same test
+GREEN �?rerun the same test
 expected GREEN: the result error is "display name is required"
 ```
 

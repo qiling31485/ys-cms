@@ -1,7 +1,6 @@
----
+﻿---
 name: writing-plans
-description: Use when a request involves multiple steps or files, or when an approved design must be turned into a detailed implementation plan - 编写计划：将设计方案拆解为可执行的任务清单
----
+description: 编写计划：将设计方案拆解为可执行的任务清单
 
 # Writing Plans
 
@@ -70,9 +69,9 @@ Each task is one meaningful, independently working and testable outcome. It may 
 - [ ] **Outcome:** [Observable behavior or artifact this task must produce]
 
 **Files and anchors:**
-- Modify: `exact/path/to/existing.py` — update [function/class/call site] using anchors `[anchor names/literals]`
-- Create: `exact/path/to/new_file.py` — [responsibility and behavioral expectations]
-- Test: `tests/exact/path/to/test.py` — [behavioral proof location or existing test anchor]
+- Modify: `exact/path/to/existing.py` �?update [function/class/call site] using anchors `[anchor names/literals]`
+- Create: `exact/path/to/new_file.py` �?[responsibility and behavioral expectations]
+- Test: `tests/exact/path/to/test.py` �?[behavioral proof location or existing test anchor]
 
 **Constraints:**
 - [Scope, compatibility, design, or non-goals that bound this task]
@@ -84,7 +83,7 @@ Each task is one meaningful, independently working and testable outcome. It may 
 - [Validation evidence that demonstrates the outcome; name relevant tests or checks without requiring an exact command]
 ````
 
-Use semantic anchors—function/class names, call sites, nearby literals, or test names—not fragile line ranges. New files always state responsibility and behavioral expectations. Reject `TBD`, `TODO`, “implement later,” “fill in details,” vague behavior such as “add validation,” ambiguous anchors, and notes that require product, architecture, naming, or error-handling decisions.
+Use semantic anchors—function/class names, call sites, nearby literals, or test names—not fragile line ranges. New files always state responsibility and behavioral expectations. Reject `TBD`, `TODO`, “implement later,�?“fill in details,�?vague behavior such as “add validation,�?ambiguous anchors, and notes that require product, architecture, naming, or error-handling decisions.
 
 ## Detail and Execution Defaults
 

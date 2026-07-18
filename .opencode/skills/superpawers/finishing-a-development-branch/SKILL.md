@@ -1,6 +1,6 @@
----
+﻿---
 name: finishing-a-development-branch
-description: Use when implementation is complete and you need to handle branch completion - merge, PR, keep, or discard - 完成分支：实现完毕后的合并/创建PR/保留/丢弃
+description: 完成分支：实现完毕后的合并/创建PR/保留/丢弃
 ---
 
 # Finishing a Branch
@@ -9,8 +9,8 @@ description: Use when implementation is complete and you need to handle branch c
 
 Guide completion of development work by presenting clear options and handling chosen workflow.
 
-**Core principle:** Establish authorized base and fresh evidence → present
-options → execute only the chosen authority → clean up only after verification.
+**Core principle:** Establish authorized base and fresh evidence �?present
+options �?execute only the chosen authority �?clean up only after verification.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
@@ -51,15 +51,15 @@ Present exactly these 4 options, each with one line of guidance:
 ```
 Implementation complete and verified. What would you like to do?
 
-1. Merge back to <base-branch> locally — solo or local workflows
-2. Push and create a Pull Request — default for shared repos or when review/CI is required
-3. Keep the branch as-is — pause work; resume later without merging or discarding
-4. Discard this work — only if the user has explicitly abandoned the branch
+1. Merge back to <base-branch> locally �?solo or local workflows
+2. Push and create a Pull Request �?default for shared repos or when review/CI is required
+3. Keep the branch as-is �?pause work; resume later without merging or discarding
+4. Discard this work �?only if the user has explicitly abandoned the branch
 
 Which option?
 ```
 
-One line per option is allowed. Do not add longer explanations or recommendations — the user decides.
+One line per option is allowed. Do not add longer explanations or recommendations �?the user decides.
 
 ### Execute Choice
 
@@ -142,7 +142,7 @@ git branch -D <feature-branch>
 ## Common Mistakes
 
 **Open-ended questions**
-- **Problem:** "What should I do next?" → ambiguous
+- **Problem:** "What should I do next?" �?ambiguous
 - **Fix:** Present exactly 4 structured options
 
 **No confirmation for discard**
@@ -179,11 +179,11 @@ git branch -D <feature-branch>
 ## Integration
 
 **Use after:**
-- `subagent-driven-development` — all tasks, selected review gates, and current
+- `subagent-driven-development` �?all tasks, selected review gates, and current
   sufficient verification have passed; verification may be justified `N/A` only
   when no applicable executable infrastructure exists. No unconditional final
   reviewer/verifier pair is required.
-- `verification-before-completion` — completion claims must be backed by fresh verification evidence before this skill runs.
+- `verification-before-completion` �?completion claims must be backed by fresh verification evidence before this skill runs.
 
 **Pairs with:**
-- `using-git-branches` — created the branch this skill completes.
+- `using-git-branches` �?created the branch this skill completes.

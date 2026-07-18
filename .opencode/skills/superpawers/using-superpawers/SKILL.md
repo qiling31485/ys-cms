@@ -1,6 +1,6 @@
----
+﻿---
 name: using-superpawers
-description: Use when deciding which SuperPawers skill should govern a new task or workflow step, before taking any other action - SuperPawers入口：主入口，自动路由到对应skill处理
+description: SuperPawers入口：主入口，自动路由到对应skill处理
 ---
 
 <SUBAGENT-STOP>

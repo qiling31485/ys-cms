@@ -1,7 +1,6 @@
----
+﻿---
 name: dispatching-parallel-agents
-description: Use when facing 2+ independent tasks or investigations whose commands are proven non-mutating in the shared checkout - 并行调度：多个独立任务同时并行调研执行
----
+description: 并行调度：多个独立任务同时并行调研执行
 
 # Dispatching Parallel Agents
 

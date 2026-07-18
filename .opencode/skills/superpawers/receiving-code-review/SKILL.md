@@ -1,6 +1,6 @@
----
+﻿---
 name: receiving-code-review
-description: Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation - 处理审查反馈：收到外部审查意见后修改代码
+description: 处理审查反馈：收到外部审查意见后修改代码
 ---
 
 # Code Review Reception

@@ -1,7 +1,6 @@
----
+﻿---
 name: using-git-branches
-description: Use when starting feature work that needs git isolation or before writing committed spec, plan, or code artifacts - Git分支：创建特性分支并检查基线
----
+description: Git分支：创建特性分支并检查基线
 
 # Using Git Branches
 
@@ -168,12 +167,12 @@ that a missing authoritative base remains a Step 2 decision for the controller.
 ## Integration
 
 **Use after:**
-- **brainstorming** — once the design is approved and you are about to commit the spec or any planning artifact
+- **brainstorming** �?once the design is approved and you are about to commit the spec or any planning artifact
 
 **Prerequisite for:**
-- **writing-plans** — plans must be authored on the feature branch
-- **subagent-driven-development** — tasks execute on the feature branch
+- **writing-plans** �?plans must be authored on the feature branch
+- **subagent-driven-development** �?tasks execute on the feature branch
 - Any skill that produces committed artifacts
 
 **Pairs with:**
-- **finishing-a-development-branch** — handles the branch once work is complete
+- **finishing-a-development-branch** �?handles the branch once work is complete

@@ -1,6 +1,6 @@
----
+﻿---
 name: brainstorming
-description: Use when defining or changing behavior and the work has not yet been designed, approved, and scoped - 头脑风暴：需求不明确或无设计方案时，先讨论再动手
+description: 头脑风暴：需求不明确或无设计方案时，先讨论再动手
 ---
 
 # Brainstorming Ideas Into Designs
