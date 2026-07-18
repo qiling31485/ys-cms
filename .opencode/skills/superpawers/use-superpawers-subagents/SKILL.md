@@ -1,6 +1,6 @@
 ---
 name: use-superpawers-subagents
-description: Use when about to research, review, implement, or verify - before dispatching generic subagents or doing subagent-worthy work inline
+description: Use when about to research, review, implement, or verify - before dispatching generic subagents or doing subagent-worthy work inline - 子agent调度：手动调用 researcher/reviewer/verifier 子agent
 ---
 
 # Use SuperPawers Subagents

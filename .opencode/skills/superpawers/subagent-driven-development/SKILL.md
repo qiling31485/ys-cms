@@ -1,6 +1,6 @@
 ---
 name: subagent-driven-development
-description: Use when a task list exists or is being created for multi-step implementation work, whether from a formal plan or an ad-hoc breakdown
+description: Use when a task list exists or is being created for multi-step implementation work, whether from a formal plan or an ad-hoc breakdown - 子agent开发：自动编排 researcher → implementer → reviewer → verifier
 ---
 
 # Subagent-Driven Development

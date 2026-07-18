@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires checking current verification evidence before making success claims
+description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires checking current verification evidence before making success claims - 完成前验证：声称完成前检查证据是否充分
 ---
 
 # Verification Before Completion

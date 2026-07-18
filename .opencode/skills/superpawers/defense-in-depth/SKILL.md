@@ -1,6 +1,6 @@
 ---
 name: defense-in-depth
-description: Use when a fix validates at only one point in the data flow, when a bug could recur through different code paths, or when the same invalid data could reach internal functions from multiple callers
+description: Use when a fix validates at only one point in the data flow, when a bug could recur through different code paths, or when the same invalid data could reach internal functions from multiple callers - 安全加固：修复漏洞时确保全链路防护，防止同问题从其他路径复现
 ---
 
 # Defense-in-Depth Validation

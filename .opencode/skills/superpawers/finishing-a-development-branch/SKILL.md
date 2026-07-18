@@ -1,6 +1,6 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete and you need to handle branch completion - merge, PR, keep, or discard
+description: Use when implementation is complete and you need to handle branch completion - merge, PR, keep, or discard - 完成分支：实现完毕后的合并/创建PR/保留/丢弃
 ---
 
 # Finishing a Branch

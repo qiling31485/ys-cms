@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Use after the owning workflow classifies work as Test-first, before writing implementation code
+description: Use after the owning workflow classifies work as Test-first, before writing implementation code - TDD模式：先写测试再写实现代码
 ---
 
 # Test-Driven Development (TDD)

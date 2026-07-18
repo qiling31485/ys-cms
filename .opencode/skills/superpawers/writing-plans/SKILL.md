@@ -1,6 +1,6 @@
 ---
 name: writing-plans
-description: Use when a request involves multiple steps or files, or when an approved design must be turned into a detailed implementation plan
+description: Use when a request involves multiple steps or files, or when an approved design must be turned into a detailed implementation plan - 编写计划：将设计方案拆解为可执行的任务清单
 ---
 
 # Writing Plans

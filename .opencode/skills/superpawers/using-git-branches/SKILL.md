@@ -1,6 +1,6 @@
 ---
 name: using-git-branches
-description: Use when starting feature work that needs git isolation or before writing committed spec, plan, or code artifacts
+description: Use when starting feature work that needs git isolation or before writing committed spec, plan, or code artifacts - Git分支：创建特性分支并检查基线
 ---
 
 # Using Git Branches
