@@ -1,43 +1,43 @@
 ---
-description: 开发流程 - 六个步骤，每步绑定指定 agent，模型自动跟随
+description: 开发流程 - SuperPawers 驱动，design→branch→plan→implement→review→verify
 agent: 代码
 ---
-# 开发工作流
+# 开发工作流（SuperPawers）
 
 ## 流程规则
-- **干活**（架构/编码）→ 进固定 worktree（wt-plan/wt-code），用 DeepSeek V4 Flash/max
-- **给建议**（审查/测试/性能/安全）→ agent_manager 创建 worktree，指定模型，跑完后不回删
-- **合并** → 干活步骤有变更则合并到 master，给建议步骤只有文本输出无需合并
+- **主流程**：SuperPawers（`@using-superpawers`），覆盖设计→分支→计划→实现→审查→验证
+- **模型分配**：
+  - 研究者/验证者 → DeepSeek V4 Flash（便宜快速）
+  - 实现者/审查者 → DeepSeek V4 Flash/max（更强模型）
+- **合并** → 实现完成后 git merge 到 master
+- **备选流程**：复杂/特殊场景用 `@ys-cms-workflow`（固定 worktree 模式）
 
-## 步骤
+## 步骤（SuperPawers 自动编排）
 
-### ① 架构方案 — 进 wt-plan
-模型：opencode-go/DeepSeek V4 Flash/max
-产出：技术方案
+### ① Brainstorming（设计）
+skill：`@brainstorming`
+产出：经批准的设计方案
 
-### ② 编码实现 — 进 wt-code
-模型：opencode-go/DeepSeek V4 Flash/max
+### ② Git Branch（分支）
+skill：`@using-git-branches`
+产出：特性分支 + 基线检查
+
+### ③ Writing Plans（计划）
+skill：`@writing-plans`
+产出：可执行的任务清单
+
+### ④ Subagent-Driven Dev（实现）
+skill：`@subagent-driven-development`
+子 agent：researcher → implementer → reviewer → verifier
 产出：代码变更 → git merge → master
 
-### ③ 代码审查 — agent_manager
-模型：baiduyun/kimi-k2.6（只建议，不修改）
-产出：审查报告
-
-### ④ 测试建议 — agent_manager
-模型：baiduyun/glm-5.1（只建议，不创建文件）
-产出：测试用例清单
-
-### ⑤ 性能优化 — agent_manager
-模型：baiduyun/glm-5.2（只建议，不修改）
-产出：优化报告
-
-### ⑥ 安全审查 — agent_manager
-模型：baiduyun/ernie-5.1（只建议，不修改）
-产出：安全报告
+### ⑤ Finish Branch（完成）
+skill：`@finishing-a-development-branch`
+产出：合并/PR/保留/丢弃
 
 ## 闭环检查
-- 干活 worktree 有变更 → git merge master → 同步全部固定 worktree
-- 给建议 worktree 无文件变更 → 确认完成即可，无需合并
-- 所有临时 worktree 保留在 VS Code 中，不清除
+- 实现有变更 → git merge master
+- 验证不通过 → 回到实现步骤修复
+- 审查发现问题 → 修复后再验证
 
 使用方式：`/develop` 然后描述需求

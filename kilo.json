@@ -1,5 +1,8 @@
 {
   "$schema": "https://app.kilo.ai/config.json",
   "model": "opencode-go/DeepSeek V4 Flash/max",
-  "default_agent": "代码"
+  "default_agent": "代码",
+  "skills": {
+    "paths": [".opencode/skills/superpawers"]
+  }
 }

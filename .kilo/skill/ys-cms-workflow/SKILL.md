@@ -1,11 +1,15 @@
 ---
 name: ys-cms-workflow
-description: 完整开发工作流 - 多 agent 多模型协作，固定 worktree，自动合并闭环
+description: ⚠️ 备选工作流 - SuperPawers 不适用时使用，固定 worktree 模式
 ---
 
-# ys-cms 开发工作流
+> **⚠️ 已降级为备选工作流**
+> 主工作流已切换为 SuperPawers（`@using-superpawers`）。
+> 仅在 SuperPawers 不适用时（如需要精确控制 worktree 分配）才使用此流程。
 
-适用于 `ys-cms` 项目的完整开发流程。
+# ys-cms 开发工作流（备选）
+
+适用于 `ys-cms` 项目的传统开发流程。
 
 ## 总览
 
