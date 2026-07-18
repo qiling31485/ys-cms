@@ -76,6 +76,12 @@ const path = Astro.url.pathname;
 			<a href="/admin/" class={path === "/admin/" ? "active" : ""}><span class="icon">📊</span> 仪表盘</a>
 			<a href="/admin/posts" class={path.startsWith("/admin/posts") ? "active" : ""}><span class="icon">📄</span> 文章管理</a>
 			<a href="/admin/new" class={path.startsWith("/admin/new") ? "active" : ""}><span class="icon">✏️</span> 写文章</a>
+			<div class="nav-label">管理</div>
+			<a href="/admin/comments" class={path.startsWith("/admin/comments") ? "active" : ""}><span class="icon">💬</span> 评论管理</a>
+			<a href="/admin/media" class={path.startsWith("/admin/media") ? "active" : ""}><span class="icon">🖼</span> 媒体库</a>
+			<div class="nav-label">系统</div>
+			<a href="/admin/users" class={path.startsWith("/admin/users") ? "active" : ""}><span class="icon">👥</span> 用户管理</a>
+			<a href="/admin/settings" class={path.startsWith("/admin/settings") ? "active" : ""}><span class="icon">⚙️</span> 站点设置</a>
 			<div class="nav-label">其他</div>
 			<a href="/" target="_blank"><span class="icon">👁</span> 查看站点</a>
 			<div class="spacer"></div>

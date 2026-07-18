@@ -1,0 +1,101 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+---
+
+<AdminLayout>
+	<h1>媒体库</h1>
+	<p class="page-desc">管理上传的图片资源</p>
+
+	<div style="margin-bottom:16px;display:flex;gap:8px;align-items:center">
+		<button class="btn" onclick="uploadMedia()">📤 上传图片</button>
+		<input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleUpload(this)" multiple />
+	</div>
+
+	<div class="media-grid" id="mediaGrid">
+		<div class="empty-state" id="mediaEmpty">
+			<div class="empty-icon">🖼</div>
+			<div class="empty-text">暂无图片</div>
+			<div class="empty-desc">上传你的第一张图片</div>
+		</div>
+	</div>
+
+	<style>
+		.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+		.media-item {
+			background: var(--surface); border: 1px solid var(--border);
+			border-radius: var(--radius); overflow: hidden;
+			transition: all 0.15s; cursor: pointer;
+		}
+		.media-item:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+		.media-item img { width: 100%; height: 140px; object-fit: cover; display: block; }
+		.media-item .info { padding: 8px 12px; }
+		.media-item .name { font-size: 0.78rem; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.media-item .size { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+		.media-item .copy-btn {
+			display: block; width: 100%; padding: 6px; margin-top: 4px;
+			background: var(--bg3); border: 1px solid var(--border); border-radius: 4px;
+			color: var(--text-dim); font-size: 0.72rem; cursor: pointer;
+			transition: all 0.1s; text-align: center;
+		}
+		.media-item .copy-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+	</style>
+</AdminLayout>
+
+<script>
+const API = location.origin.includes("localhost") ? "http://localhost:3000" : location.origin;
+const TOKEN = localStorage.getItem("ys-cms-token") || "";
+
+async function loadMedia() {
+	try {
+		const r = await fetch(API + "/api/uploads", { headers: { "Authorization": `Bearer ${TOKEN}` } });
+		if (!r.ok) throw Error();
+		const files = await r.json();
+		const grid = document.getElementById("mediaGrid");
+		const empty = document.getElementById("mediaEmpty");
+		if (files.length === 0) { grid.innerHTML = '<div class="empty-state" id="mediaEmpty"><div class="empty-icon">🖼</div><div class="empty-text">暂无图片</div><div class="empty-desc">上传你的第一张图片</div></div>'; return; }
+		grid.innerHTML = files.map(f => `
+			<div class="media-item">
+				<img src="${f.url}" alt="${f.name}" loading="lazy" onclick="window.open('${f.url}','_blank')" />
+				<div class="info">
+					<div class="name" title="${f.name}">${f.name}</div>
+					<button class="copy-btn" onclick="copyUrl('${f.url}')">📋 复制链接</button>
+				</div>
+			</div>
+		`).join("");
+	} catch(e) {
+		document.getElementById("mediaGrid").innerHTML = '<div class="empty-state"><div class="empty-icon">🔌</div><div class="empty-text">需要启动管理服务器</div><div class="empty-desc">运行 pnpm run admin 启动后台服务</div></div>';
+	}
+}
+
+function uploadMedia() {
+	document.getElementById("fileInput").click();
+}
+
+async function handleUpload(input) {
+	const files = input.files;
+	if (!files.length) return;
+	for (const f of files) {
+		const fd = new FormData();
+		fd.append("file", f);
+		try {
+			await fetch(API + "/api/upload", {
+				method: "POST",
+				headers: { "Authorization": `Bearer ${TOKEN}` },
+				body: fd,
+			});
+		} catch(e) {}
+	}
+	input.value = "";
+	loadMedia();
+}
+
+function copyUrl(url) {
+	navigator.clipboard.writeText(url).then(() => {
+		const btn = event.target;
+		btn.textContent = "✅ 已复制";
+		setTimeout(() => { btn.textContent = "📋 复制链接"; }, 1500);
+	});
+}
+
+loadMedia();
+</script>

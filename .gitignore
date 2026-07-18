@@ -6,4 +6,6 @@ data/
 .env
 .DS_Store
 *.tsbuildinfo
+.playwright-mcp
+public/uploads/*
 

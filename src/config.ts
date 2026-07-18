@@ -16,9 +16,18 @@ export const siteConfig = {
 	pageSize: 10,
 	/** 作者名 */
 	author: "云深不知处",
+	/** 作者简介 */
+	authorBio: "行到水穷处，坐看云起时。记录技术、生活与思考。",
 	/** 社交链接 */
 	social: {
-		// 在此添加你的社交链接
-		// github: "https://github.com/yourname",
+		github: "https://github.com/qiling31485",
 	},
+	/** 导航菜单 */
+	nav: [
+		{ label: "首页", href: "/" },
+		{ label: "归档", href: "/archive" },
+		{ label: "标签", href: "/tags" },
+		{ label: "关于", href: "/about" },
+		{ label: "RSS", href: "/rss.xml" },
+	],
 } as const;

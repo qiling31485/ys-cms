@@ -1,0 +1,90 @@
+---
+import AdminLayout from "@/layouts/AdminLayout.astro";
+---
+
+<AdminLayout>
+	<h1>站点设置</h1>
+	<p class="page-desc">配置博客的基本信息</p>
+
+	<div class="card" style="max-width:600px">
+		<div class="card-body" style="display:flex;flex-direction:column;gap:16px">
+			<div>
+				<label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-dim);margin-bottom:4px">站点标题</label>
+				<input id="siteTitle" class="settings-input" placeholder="站点标题" />
+			</div>
+			<div>
+				<label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-dim);margin-bottom:4px">站点描述</label>
+				<input id="siteDesc" class="settings-input" placeholder="站点描述" />
+			</div>
+			<div>
+				<label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-dim);margin-bottom:4px">自定义域名</label>
+				<input id="siteUrl" class="settings-input" placeholder="https://example.com" />
+			</div>
+			<div>
+				<label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-dim);margin-bottom:4px">作者</label>
+				<input id="siteAuthor" class="settings-input" placeholder="作者名" />
+			</div>
+			<div>
+				<label style="display:block;font-size:0.82rem;font-weight:600;color:var(--text-dim);margin-bottom:4px">每页文章数</label>
+				<input id="pageSize" class="settings-input" type="number" min="1" max="50" placeholder="10" />
+			</div>
+			<div>
+				<button class="btn" onclick="saveSettings()">💾 保存设置</button>
+				<span id="saveMsg" style="margin-left:12px;font-size:0.82rem;color:var(--green)"></span>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		.settings-input {
+			width: 100%; padding: 10px 14px;
+			background: var(--bg3); border: 1px solid var(--border);
+			border-radius: var(--radius-sm); color: var(--text);
+			font-size: 0.9rem; outline: none;
+			font-family: inherit;
+		}
+		.settings-input:focus { border-color: var(--primary); }
+	</style>
+</AdminLayout>
+
+<script>
+const API = location.origin.includes("localhost") ? "http://localhost:3000" : location.origin;
+const TOKEN = localStorage.getItem("ys-cms-token") || "";
+
+async function loadSettings() {
+	try {
+		const r = await fetch(API + "/api/settings", { headers: { "Authorization": `Bearer ${TOKEN}` } });
+		if (!r.ok) throw Error();
+		const s = await r.json();
+		document.getElementById("siteTitle").value = s.title || "";
+		document.getElementById("siteDesc").value = s.description || "";
+		document.getElementById("siteUrl").value = s.url || "";
+		document.getElementById("siteAuthor").value = s.author || "";
+		document.getElementById("pageSize").value = s.pageSize || 10;
+	} catch(e) {}
+}
+
+async function saveSettings() {
+	const data = {
+		title: document.getElementById("siteTitle").value,
+		description: document.getElementById("siteDesc").value,
+		url: document.getElementById("siteUrl").value,
+		author: document.getElementById("siteAuthor").value,
+		pageSize: parseInt(document.getElementById("pageSize").value) || 10,
+	};
+	try {
+		const r = await fetch(API + "/api/settings", {
+			method: "PUT",
+			headers: { "Content-Type": "application/json", "Authorization": `Bearer ${TOKEN}` },
+			body: JSON.stringify(data),
+		});
+		if (!r.ok) throw Error();
+		document.getElementById("saveMsg").textContent = "✅ 已保存";
+		setTimeout(() => { document.getElementById("saveMsg").textContent = ""; }, 2000);
+	} catch(e) {
+		document.getElementById("saveMsg").textContent = "❌ 保存失败";
+	}
+}
+
+loadSettings();
+</script>

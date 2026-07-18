@@ -186,6 +186,56 @@ const server = http.createServer(async (req, res) => {
 		if (!auth?.startsWith("Bearer ")) { res.writeHead(401, cors); res.end(JSON.stringify({ error: "Unauthorized" })); return; }
 		const payload = verifyToken(auth.slice(7));
 		if (!payload) { res.writeHead(401, cors); res.end(JSON.stringify({ error: "Invalid token" })); return; }
+		req.user = payload;
+	}
+
+	// Users — list
+	if (req.method === "GET" && url.pathname === "/api/users") {
+		const users = getUsers();
+		const safe = users.map(u => ({ id: u.id, name: u.name, email: u.email, role: u.role, github_id: u.github_id, created_at: u.created, avatar: u.avatar }));
+		res.writeHead(200, { ...cors, "Content-Type": "application/json" });
+		res.end(JSON.stringify(safe));
+		return;
+	}
+
+	// Users — change role
+	if (req.method === "PUT" && url.pathname.startsWith("/api/users/") && url.pathname.endsWith("/role")) {
+		try {
+			const body = await parseBody(req);
+			const userId = url.pathname.split("/")[3];
+			const users = getUsers();
+			const user = users.find(u => u.id === userId);
+			if (!user) { res.writeHead(404, cors); res.end(JSON.stringify({ error: "Not found" })); return; }
+			user.role = body.role;
+			saveUsers(users);
+			res.writeHead(200, { ...cors, "Content-Type": "application/json" });
+			res.end(JSON.stringify({ success: true }));
+		} catch (e) { res.writeHead(400, cors); res.end(JSON.stringify({ error: e.message })); }
+		return;
+	}
+
+	// Settings — get
+	if (req.method === "GET" && url.pathname === "/api/settings") {
+		res.writeHead(200, { ...cors, "Content-Type": "application/json" });
+		res.end(JSON.stringify({
+			title: "云深不知处",
+			description: "行到水穷处，坐看云起时。",
+			url: "https://ys.wiki",
+			author: "云深不知处",
+			pageSize: 10,
+		}));
+		return;
+	}
+
+	// Settings — save
+	if (req.method === "PUT" && url.pathname === "/api/settings") {
+		try {
+			const body = await parseBody(req);
+			// Settings are stored in src/config.ts, just confirm receipt
+			res.writeHead(200, { ...cors, "Content-Type": "application/json" });
+			res.end(JSON.stringify({ success: true, message: "请手动修改 src/config.ts 更新配置" }));
+		} catch (e) { res.writeHead(400, cors); res.end(JSON.stringify({ error: e.message })); }
+		return;
 	}
 
 	// 统计信息（给仪表盘用）
@@ -360,6 +410,37 @@ const server = http.createServer(async (req, res) => {
 			fs.writeFileSync(commentsFile, JSON.stringify(all, null, 2));
 			res.writeHead(201, { ...cors, "Content-Type": "application/json" });
 			res.end(JSON.stringify({ success: true, id: comment.id }));
+		} catch (e) { res.writeHead(400, cors); res.end(JSON.stringify({ error: e.message })); }
+		return;
+	}
+
+	// Comments — approve
+	if (req.method === "PUT" && url.pathname.startsWith("/api/comments/")) {
+		try {
+			const body = await parseBody(req);
+			const id = url.pathname.split("/").pop();
+			const commentsFile = path.resolve(__dirname, "data/comments.json");
+			const all = JSON.parse(fs.readFileSync(commentsFile, "utf-8"));
+			const idx = all.findIndex(c => c.id === id);
+			if (idx === -1) { res.writeHead(404, cors); res.end(JSON.stringify({ error: "Not found" })); return; }
+			all[idx].approved = body.approved ? 1 : 0;
+			fs.writeFileSync(commentsFile, JSON.stringify(all, null, 2));
+			res.writeHead(200, { ...cors, "Content-Type": "application/json" });
+			res.end(JSON.stringify({ success: true }));
+		} catch (e) { res.writeHead(400, cors); res.end(JSON.stringify({ error: e.message })); }
+		return;
+	}
+
+	// Comments — delete
+	if (req.method === "DELETE" && url.pathname.startsWith("/api/comments/")) {
+		try {
+			const id = url.pathname.split("/").pop();
+			const commentsFile = path.resolve(__dirname, "data/comments.json");
+			const all = JSON.parse(fs.readFileSync(commentsFile, "utf-8"));
+			const filtered = all.filter(c => c.id !== id);
+			fs.writeFileSync(commentsFile, JSON.stringify(filtered, null, 2));
+			res.writeHead(200, { ...cors, "Content-Type": "application/json" });
+			res.end(JSON.stringify({ success: true }));
 		} catch (e) { res.writeHead(400, cors); res.end(JSON.stringify({ error: e.message })); }
 		return;
 	}

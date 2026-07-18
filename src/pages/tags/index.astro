@@ -1,0 +1,47 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+
+const allPosts = await getCollection("posts", ({ data }) => !data.draft);
+const tagMap = new Map<string, typeof allPosts>();
+for (const post of allPosts) {
+	for (const tag of post.data.tags || []) {
+		if (!tagMap.has(tag)) tagMap.set(tag, []);
+		tagMap.get(tag)!.push(post);
+	}
+}
+const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length);
+---
+
+<Layout title="标签">
+	<section class="tags-header">
+		<h1>标签</h1>
+		<p class="tags-count">共 {tags.length} 个标签</p>
+	</section>
+
+	<section class="tag-cloud">
+		{tags.map(([tag, posts]) => (
+			<a href={`/tags/${encodeURIComponent(tag)}`} class="tag-cloud-item" style={`--count:${Math.min(posts.length, 10)}`}>
+				<span class="tag-cloud-name">#{tag}</span>
+				<span class="tag-cloud-count">{posts.length}</span>
+			</a>
+		))}
+	</section>
+</Layout>
+
+<style is:global>
+	.tags-header { margin-bottom: 32px; }
+	.tags-header h1 { margin-bottom: 4px; }
+	.tags-count { color: var(--text-tertiary); font-size: 0.9rem; }
+	.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+	.tag-cloud-item {
+		display: inline-flex; align-items: center; gap: 6px;
+		padding: 8px 16px; border-radius: 999px;
+		background: var(--bg-card); border: 1px solid var(--border-light);
+		font-size: calc(0.8rem + calc(var(--count) * 0.03rem));
+		text-decoration: none; transition: all var(--transition);
+	}
+	.tag-cloud-item:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); box-shadow: var(--shadow); }
+	.tag-cloud-name { color: var(--text); font-weight: 600; }
+	.tag-cloud-count { color: var(--text-tertiary); font-size: 0.75em; }
+</style>

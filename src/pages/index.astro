@@ -5,49 +5,170 @@ import { siteConfig } from "@/config";
 
 const allPosts = await getCollection("posts", ({ data }) => !data.draft);
 allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
-const posts = allPosts.slice(0, siteConfig.pageSize);
+const featured = allPosts.slice(0, 3);
+const recent = allPosts.slice(0, siteConfig.pageSize);
+const totalTags = new Set(allPosts.flatMap((p) => p.data.tags || [])).size;
+const totalWords = allPosts.reduce((sum, p) => sum + (p.body?.length || 0), 0);
+const readingTime = Math.max(1, Math.round(totalWords / 500));
 ---
 
 <Layout>
-	<section style="margin-bottom:40px">
-		<h1>{siteConfig.title}</h1>
-		<p style="font-size:1.1rem;color:var(--text-dim)">{siteConfig.description}</p>
-		<p style="font-size:0.9rem;color:var(--text-dim);margin-top:4px">
-			共 {allPosts.length} 篇文章
-		</p>
+	<!-- Hero -->
+	<section class="hero">
+		<div class="hero-badge">{allPosts.length} 篇文章 · {totalTags} 个标签 · 约 {readingTime} 分钟阅读量</div>
+		<h1 class="hero-title">{siteConfig.title}</h1>
+		<p class="hero-desc">{siteConfig.description}</p>
+		<div class="hero-actions">
+			<a href="/archive" class="btn">浏览全部文章</a>
+			<a href="/tags" class="btn btn-ghost">浏览标签</a>
+		</div>
 	</section>
 
-	<section>
-		{posts.map((post) => (
-			<article style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;display:flex;gap:16px">
-				{post.data.image && (
-					<a href={`/posts/${post.id}/`} style="flex-shrink:0">
-						<img src={post.data.image} alt="" style="width:120px;height:80px;object-fit:cover;border-radius:6px" />
+	<!-- Featured Posts -->
+	{featured.length >= 2 && (
+		<section class="featured">
+			<div class="section-header">
+				<h2>精选文章</h2>
+				<a href="/archive" class="section-more">查看全部 →</a>
+			</div>
+			<div class="featured-grid">
+				{featured.slice(0, 1).map((post) => (
+					<a href={`/posts/${post.id}/`} class="featured-card featured-card-lg">
+						{post.data.image && <img src={post.data.image} alt="" class="featured-img" />}
+						<div class="featured-overlay">
+							<div class="featured-tags">
+								{post.data.tags?.slice(0, 2).map((tag) => <span class="tag">{tag}</span>)}
+							</div>
+							<h3 class="featured-title">{post.data.title}</h3>
+							<p class="featured-desc">{post.data.description}</p>
+							<div class="featured-meta">
+								<time>{post.data.published.toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" })}</time>
+							</div>
+						</div>
 					</a>
-				)}
-				<div style="flex:1">
-				<a href={`/posts/${post.id}/`} style="display:block">
-					<h2 style="font-size:1.2rem;margin:0 0 8px;color:var(--text)">{post.data.title}</h2>
-				</a>
-				{post.data.description && (
-					<p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:8px">
-						{post.data.description}
-					</p>
-				)}
-				<div style="display:flex;gap:8px;align-items:center;font-size:0.8rem;color:var(--text-dim)">
-					<time>{post.data.published.toLocaleDateString("zh-CN")}</time>
-					{post.data.tags?.map((tag) => (
-						<span class="tag">{tag}</span>
+				))}
+				<div class="featured-side">
+					{featured.slice(1, 3).map((post) => (
+						<a href={`/posts/${post.id}/`} class="featured-card featured-card-sm">
+							{post.data.image && <img src={post.data.image} alt="" class="featured-img" />}
+							<div class="featured-overlay">
+								<h3 class="featured-title">{post.data.title}</h3>
+								<p class="featured-desc">{post.data.description}</p>
+								<div class="featured-meta">
+									<time>{post.data.published.toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" })}</time>
+								</div>
+							</div>
+						</a>
 					))}
 				</div>
-				</div>
-			</article>
-		))}
+			</div>
+		</section>
+	)}
+
+	<!-- Recent Posts -->
+	<section class="recent-posts">
+		<div class="section-header">
+			<h2>最新文章</h2>
+			<a href="/archive" class="section-more">查看全部 →</a>
+		</div>
+		<div class="posts-list">
+			{recent.map((post, i) => (
+				<article class="post-card fade-in" style={`animation-delay:${i * 0.04}s`}>
+					{post.data.image && (
+						<a href={`/posts/${post.id}/`} class="post-card-img">
+							<img src={post.data.image} alt="" loading="lazy" />
+						</a>
+					)}
+					<div class="post-card-body">
+						<div class="post-card-meta">
+							<time>{post.data.published.toLocaleDateString("zh-CN", { year: "numeric", month: "short", day: "numeric" })}</time>
+							<span class="dot">·</span>
+							<span>{Math.max(1, Math.round((post.body?.length || 0) / 500))} 分钟阅读</span>
+						</div>
+						<a href={`/posts/${post.id}/`} class="post-card-title">
+							<h3>{post.data.title}</h3>
+						</a>
+						{post.data.description && <p class="post-card-desc">{post.data.description}</p>}
+						<div class="post-card-tags">
+							{post.data.tags?.map((tag) => (
+								<a href={`/tags/${tag}`} class="tag">#{tag}</a>
+							))}
+						</div>
+					</div>
+				</article>
+			))}
+		</div>
 	</section>
 
+	<!-- Footer note -->
 	{allPosts.length > siteConfig.pageSize && (
-		<div style="text-align:center;margin-top:32px">
-			<a href="/archive" class="btn">查看全部文章</a>
+		<div style="text-align:center;margin:48px 0 16px">
+			<a href="/archive" class="btn">查看全部 {allPosts.length} 篇文章</a>
 		</div>
 	)}
 </Layout>
+
+<style is:global>
+	/* Hero */
+	.hero { text-align: center; padding: 48px 0 56px; }
+	.hero-badge { display: inline-flex; padding: 4px 14px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 0.78rem; font-weight: 600; margin-bottom: 20px; }
+	.hero-title { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 12px; background: linear-gradient(135deg, var(--text), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+	.hero-desc { font-size: 1.1rem; color: var(--text-tertiary); max-width: 480px; margin: 0 auto 24px; }
+	.hero-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+	/* Section headers */
+	.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+	.section-header h2 { font-size: 1.25rem; margin: 0; }
+	.section-more { font-size: 0.85rem; color: var(--text-tertiary); font-weight: 500; }
+	.section-more:hover { color: var(--primary); }
+
+	/* Featured Grid */
+	.featured { margin-bottom: 56px; }
+	.featured-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+	.featured-side { display: flex; flex-direction: column; gap: 12px; }
+	.featured-card { position: relative; border-radius: var(--radius-lg); overflow: hidden; display: flex; min-height: 220px; }
+	.featured-card-lg { grid-row: span 2; min-height: 452px; }
+	.featured-card-sm { min-height: 220px; }
+	.featured-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+	.featured-overlay {
+		position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end;
+		padding: 24px; width: 100%;
+		background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.3) 60%, transparent 100%);
+	}
+	.featured-tags { margin-bottom: 8px; display: flex; gap: 4px; }
+	.featured-tags .tag { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.9); }
+	.featured-title { font-size: 1.3rem; font-weight: 700; color: #fff; margin: 0 0 4px; }
+	.featured-card-sm .featured-title { font-size: 1.05rem; }
+	.featured-desc { font-size: 0.85rem; color: rgba(255,255,255,0.7); margin: 0 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.featured-card-sm .featured-desc { display: none; }
+	.featured-meta { font-size: 0.78rem; color: rgba(255,255,255,0.5); }
+	@media (max-width: 640px) {
+		.featured-grid { grid-template-columns: 1fr; }
+		.featured-card-lg { min-height: 280px; }
+		.hero-title { font-size: 2rem; }
+	}
+
+	/* Post Cards */
+	.posts-list { display: flex; flex-direction: column; gap: 4px; }
+	.post-card {
+		display: flex; gap: 16px; padding: 20px;
+		border-radius: var(--radius); transition: all var(--transition);
+		cursor: default;
+	}
+	.post-card:hover { background: var(--bg-card); box-shadow: var(--shadow); }
+	.post-card-img { flex-shrink: 0; width: 180px; border-radius: var(--radius-sm); overflow: hidden; }
+	.post-card-img img { width: 100%; height: 120px; object-fit: cover; border-radius: var(--radius-sm); transition: transform var(--transition); }
+	.post-card:hover .post-card-img img { transform: scale(1.05); }
+	.post-card-body { flex: 1; min-width: 0; }
+	.post-card-meta { font-size: 0.78rem; color: var(--text-tertiary); margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+	.post-card-meta .dot { color: var(--border); }
+	.post-card-title h3 { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; color: var(--text); transition: color var(--transition); }
+	.post-card:hover .post-card-title h3 { color: var(--primary); }
+	.post-card-desc { font-size: 0.85rem; color: var(--text-tertiary); margin: 0 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.post-card-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+	@media (max-width: 640px) {
+		.post-card { flex-direction: column; padding: 16px; }
+		.post-card-img { width: 100%; }
+		.post-card-img img { height: 160px; }
+	}
+</style>

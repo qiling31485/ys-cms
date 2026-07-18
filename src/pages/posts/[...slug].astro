@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
+import { siteConfig } from "@/config";
 
 export async function getStaticPaths() {
 	const posts = await getCollection("posts", ({ data }) => !data.draft);
@@ -14,119 +15,272 @@ const { id } = Astro.props;
 const [entry] = await getCollection("posts", (p) => p.id === id);
 if (!entry) throw new Error(`Post ${id} not found`);
 const { Content } = await render(entry);
+
+const readingTime = Math.max(1, Math.round((entry.body?.length || 0) / 500));
+const wordCount = entry.body?.length || 0;
+const relatedPosts = (await getCollection("posts", ({ data }) => !data.draft))
+	.filter((p) => p.id !== id && p.data.tags?.some((t) => entry.data.tags?.includes(t)))
+	.slice(0, 3);
 ---
 
-<Layout title={entry.data.title} description={entry.data.description}>
-	<article>
-		<header style="margin-bottom:32px">
-			<h1 style="font-size:2rem">{entry.data.title}</h1>
-			<div style="display:flex;gap:12px;align-items:center;margin-top:8px;color:var(--text-dim);font-size:0.9rem">
-				<time>{entry.data.published.toLocaleDateString("zh-CN", {
-					year: "numeric", month: "long", day: "numeric"
-				})}</time>
+<Layout title={entry.data.title} description={entry.data.description} image={entry.data.image}>
+	<article class="article">
+		<header class="article-header">
+			<div class="article-meta-bar">
+				<a href="/" class="back-link">← 返回首页</a>
+				<div class="article-meta-info">
+					<time datetime={entry.data.published.toISOString()}>
+						{entry.data.published.toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" })}
+					</time>
+					<span class="meta-dot">·</span>
+					<span>{readingTime} 分钟阅读</span>
+					<span class="meta-dot">·</span>
+					<span>{wordCount > 1000 ? (wordCount / 1000).toFixed(1) + "k" : wordCount} 字</span>
+				</div>
+			</div>
+			<h1 class="article-title">{entry.data.title}</h1>
+			{entry.data.description && <p class="article-desc">{entry.data.description}</p>}
+			<div class="article-tags">
 				{entry.data.tags?.map((tag) => (
-					<span class="tag">{tag}</span>
+					<a href={`/tags/${encodeURIComponent(tag)}`} class="tag">#{tag}</a>
 				))}
 			</div>
+			{entry.data.image && (
+				<img src={entry.data.image} alt={entry.data.title} class="article-cover" />
+			)}
 		</header>
-		<div class="content">
-			<Content />
+
+		<div class="article-layout">
+			<nav class="toc" id="toc">
+				<div class="toc-title">目录</div>
+				<div class="toc-list" id="tocList"></div>
+			</nav>
+			<div class="article-content" id="articleContent">
+				<Content />
+			</div>
 		</div>
+
+		<footer class="article-footer">
+			<div class="author-bio">
+				<div class="author-avatar">{siteConfig.author[0]}</div>
+				<div>
+					<div class="author-name">{siteConfig.author}</div>
+					<div class="author-desc">{siteConfig.authorBio}</div>
+				</div>
+			</div>
+		</footer>
 	</article>
 
-	<section class="comments" style="margin-top:48px;padding-top:32px;border-top:1px solid var(--border)">
-		<h3 style="font-size:1.1rem;margin-bottom:16px">💬 评论</h3>
-		<div id="comments-list" style="margin-bottom:20px">
-			<p style="color:var(--text-dim)">加载中...</p>
+	<!-- Related Posts -->
+	{relatedPosts.length > 0 && (
+		<section class="related-posts">
+			<h2 class="related-title">相关文章</h2>
+			<div class="related-grid">
+				{relatedPosts.map((p) => (
+					<a href={`/posts/${p.id}/`} class="related-card">
+						{p.data.image && <img src={p.data.image} alt="" class="related-img" loading="lazy" />}
+						<div class="related-body">
+							<h3 class="related-name">{p.data.title}</h3>
+							<p class="related-desc">{p.data.description}</p>
+							<div class="related-meta">
+								<time>{p.data.published.toLocaleDateString("zh-CN")}</time>
+							</div>
+						</div>
+					</a>
+				))}
+			</div>
+		</section>
+	)}
+
+	<!-- Comments -->
+	<section class="comments-section">
+		<h2 class="comments-title">💬 评论</h2>
+		<div id="comments-list" class="comments-list">
+			<p class="comments-loading">加载中...</p>
 		</div>
-		<form id="comment-form" onsubmit="return submitComment(event)" style="display:flex;flex-direction:column;gap:8px;max-width:500px">
-			<input type="text" id="comment-name" placeholder="你的昵称" required style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:0.9rem"/>
-			<textarea id="comment-content" placeholder="写下你的评论..." required style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:0.9rem;min-height:80px;resize:vertical"></textarea>
-			<button type="submit" style="padding:8px 20px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.85rem;align-self:flex-start">发表评论</button>
+		<form id="comment-form" class="comment-form" onsubmit="return submitComment(event)">
+			<input type="text" id="comment-name" placeholder="你的昵称" required />
+			<textarea id="comment-content" placeholder="写下你的评论..." required rows="3"></textarea>
+			<button type="submit" class="btn">发表评论</button>
 		</form>
 	</section>
 </Layout>
 
 <script is:inline>
-const slug = location.pathname.replace("/posts/","").replace("/","");
+const slug = location.pathname.replace("/posts/", "").replace("/", "");
 const API = location.origin.includes("localhost") ? "http://localhost:3000" : location.origin;
 
+// ===== TOC =====
+document.addEventListener("DOMContentLoaded", () => {
+	const content = document.getElementById("articleContent");
+	const tocList = document.getElementById("tocList");
+	if (!content || !tocList) return;
+	const headings = content.querySelectorAll("h2, h3");
+	if (headings.length === 0) { document.getElementById("toc")?.remove(); return; }
+	headings.forEach((h, i) => {
+		const id = "sec-" + i;
+		h.setAttribute("id", id);
+		const a = document.createElement("a");
+		a.href = "#" + id;
+		a.textContent = h.textContent;
+		a.className = "toc-item toc-" + h.tagName.toLowerCase();
+		tocList.appendChild(a);
+	});
+	// Highlight active TOC item
+	const observer = new IntersectionObserver((entries) => {
+		entries.forEach((e) => {
+			if (e.isIntersecting) {
+				document.querySelectorAll(".toc-item").forEach((a) => a.classList.remove("active"));
+				const a = document.querySelector(`.toc-item[href="#${e.target.id}"]`);
+				if (a) a.classList.add("active");
+			}
+		});
+	}, { rootMargin: "-80px 0px -80% 0px" });
+	headings.forEach((h) => observer.observe(h));
+});
+
+// ===== Comments =====
 async function loadComments() {
 	try {
-		const r = await fetch(API+"/api/comments?post_slug="+slug);
+		const r = await fetch(API + "/api/comments?post_slug=" + slug);
 		if (!r.ok) return;
 		const comments = await r.json();
 		const list = document.getElementById("comments-list");
 		const approved = comments.filter(c => c.post_slug === slug && c.approved);
 		if (approved.length === 0) {
-			list.innerHTML = '<p style="color:var(--text-dim);font-size:0.9rem">暂无评论</p>';
+			list.innerHTML = '<p class="comments-empty">暂无评论，来写第一条吧</p>';
 			return;
 		}
-		list.innerHTML = approved.map(c => {
-			const div = document.createElement("div");
-			div.style.cssText = "padding:12px 0;border-bottom:1px solid var(--border)";
-			const header = document.createElement("div");
-			header.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:4px";
-			const name = document.createElement("span");
-			name.style.cssText = "font-weight:600;font-size:0.9rem";
-			name.textContent = c.author_name;
-			const time = document.createElement("span");
-			time.style.cssText = "color:var(--text-dim);font-size:0.75rem";
-			time.textContent = new Date(c.created_at).toLocaleDateString("zh-CN");
-			header.appendChild(name); header.appendChild(time);
-			const body = document.createElement("p");
-			body.style.cssText = "font-size:0.9rem;color:var(--text);line-height:1.6";
-			body.textContent = c.content;
-			div.appendChild(header); div.appendChild(body);
-			return div.outerHTML;
-		}).join("");
-	} catch(e) {}
+		list.innerHTML = approved.map(c => `
+			<div class="comment-item">
+				<div class="comment-header">
+					<span class="comment-avatar">${c.author_name[0]}</span>
+					<div>
+						<div class="comment-name">${c.author_name}</div>
+						<div class="comment-time">${new Date(c.created_at).toLocaleDateString("zh-CN")}</div>
+					</div>
+				</div>
+				<div class="comment-body">${c.content}</div>
+			</div>
+		`).join("");
+	} catch (e) { document.getElementById("comments-list").innerHTML = '<p class="comments-empty">评论加载失败</p>'; }
 }
 
 async function submitComment(e) {
 	e.preventDefault();
-	let name = document.getElementById("comment-name").value.trim();
-	let content = document.getElementById("comment-content").value.trim();
+	const name = document.getElementById("comment-name").value.trim().replace(/<[^>]*>/g, "").substring(0, 50);
+	const content = document.getElementById("comment-content").value.trim().replace(/<[^>]*>/g, "").substring(0, 2000);
 	if (!name || !content) return;
-	name = name.replace(/<[^>]*>/g, "").substring(0, 50);
-	content = content.replace(/<[^>]*>/g, "").substring(0, 2000);
 	try {
-		const r = await fetch(API+"/api/comments", {
-			method:"POST", headers:{"Content-Type":"application/json"},
-			body:JSON.stringify({ post_slug: slug, author_name: name, content }),
+		const r = await fetch(API + "/api/comments", {
+			method: "POST", headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ post_slug: slug, author_name: name, content }),
 		});
 		if (!r.ok) throw Error();
 		document.getElementById("comment-content").value = "";
 		alert("✅ 评论已提交，审核通过后将显示");
-	} catch(e) { alert("❌ 提交失败，请稍后重试"); }
+	} catch (e) { alert("❌ 提交失败，请稍后重试"); }
 }
-
 loadComments();
 </script>
 
 <style is:global>
-	.content { line-height: 1.8; font-size: 1rem; }
-	.content h2 { font-size: 1.5rem; margin-top: 40px; margin-bottom: 12px; }
-	.content h3 { font-size: 1.2rem; margin-top: 28px; margin-bottom: 8px; }
-	.content p { margin-bottom: 16px; }
-	.content a { color: var(--primary); text-decoration: underline; }
-	.content pre {
-		background: #111; border: 1px solid var(--border);
-		border-radius: var(--radius); padding: 16px; overflow-x: auto;
-		font-size: 0.85rem; margin-bottom: 16px;
+	/* Article header */
+	.article { margin-bottom: 48px; }
+	.article-header { margin-bottom: 40px; }
+	.article-meta-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+	.back-link { font-size: 0.82rem; color: var(--text-tertiary); font-weight: 500; }
+	.back-link:hover { color: var(--primary); }
+	.article-meta-info { font-size: 0.82rem; color: var(--text-tertiary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+	.meta-dot { color: var(--border); }
+	.article-title { font-size: 2.2rem; line-height: 1.25; margin-bottom: 12px; }
+	.article-desc { font-size: 1.05rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.6; }
+	.article-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+	.article-cover { width: 100%; border-radius: var(--radius-lg); margin-bottom: 8px; aspect-ratio: 2/1; object-fit: cover; }
+
+	/* Article layout with TOC */
+	.article-layout { display: flex; gap: 40px; position: relative; }
+	.article-content { flex: 1; min-width: 0; max-width: 100%; }
+	.toc { width: 200px; flex-shrink: 0; position: sticky; top: 80px; max-height: calc(100vh - 120px); overflow-y: auto; padding-right: 8px; }
+	.toc-title { font-size: 0.72rem; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+	.toc-item { display: block; font-size: 0.8rem; color: var(--text-tertiary); padding: 4px 0 4px 12px; border-left: 2px solid var(--border); margin-bottom: 2px; transition: all 0.15s; text-decoration: none; }
+	.toc-item:hover { color: var(--text); border-color: var(--text-tertiary); }
+	.toc-item.active { color: var(--primary); border-color: var(--primary); font-weight: 600; }
+	.toc-h3 { padding-left: 24px; font-size: 0.76rem; }
+	@media (max-width: 860px) { .toc { display: none; } }
+
+	/* Article content typography */
+	.article-content { line-height: 1.85; font-size: 1.02rem; }
+	.article-content h2 { font-size: 1.55rem; margin-top: 44px; margin-bottom: 12px; font-weight: 700; letter-spacing: -0.02em; scroll-margin-top: 80px; }
+	.article-content h3 { font-size: 1.2rem; margin-top: 32px; margin-bottom: 8px; font-weight: 600; scroll-margin-top: 80px; }
+	.article-content p { margin-bottom: 18px; color: var(--text-secondary); }
+	.article-content a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+	.article-content a:hover { color: var(--primary-hover); }
+	.article-content strong { color: var(--text); font-weight: 700; }
+	.article-content code {
+		background: var(--bg-soft); border: 1px solid var(--border-light);
+		padding: 2px 6px; border-radius: 4px; font-size: 0.85em;
+		font-family: var(--font-mono); color: var(--accent);
 	}
-	.content code { font-family: "JetBrains Mono", monospace; font-size: 0.85em; }
-	.content pre code { background: none; padding: 0; }
-	.content img { max-width: 100%; border-radius: var(--radius); margin: 16px 0; }
-	.content blockquote {
-		border-left: 3px solid var(--primary); padding-left: 16px;
-		color: var(--text-muted); margin: 16px 0;
+	.article-content pre {
+		background: #111118; border: 1px solid var(--border);
+		border-radius: var(--radius); padding: 20px 24px;
+		overflow-x: auto; font-size: 0.85rem; margin: 20px 0;
+		line-height: 1.6;
 	}
-	.content ul, .content ol { padding-left: 24px; margin-bottom: 16px; }
-	.content li { margin-bottom: 4px; }
-	.content table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-	.content th, .content td {
-		border: 1px solid var(--border); padding: 8px 12px; text-align: left;
+	.article-content pre code { background: none; border: none; padding: 0; color: #e4e4ed; font-size: 0.85rem; }
+	.article-content img { max-width: 100%; border-radius: var(--radius); margin: 24px auto; display: block; box-shadow: var(--shadow); }
+	.article-content blockquote {
+		border-left: 3px solid var(--primary); padding: 4px 0 4px 20px;
+		margin: 20px 0; color: var(--text-tertiary); font-style: italic;
+		background: var(--bg-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 	}
-	.content th { background: var(--bg-card); }
+	.article-content blockquote p { margin-bottom: 0; color: var(--text-tertiary); }
+	.article-content ul, .article-content ol { padding-left: 24px; margin-bottom: 18px; }
+	.article-content li { margin-bottom: 6px; color: var(--text-secondary); }
+	.article-content hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+	.article-content table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.9rem; }
+	.article-content th, .article-content td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; }
+	.article-content th { background: var(--bg-soft); font-weight: 600; color: var(--text); }
+
+	/* Author bio */
+	.article-footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border-light); }
+	.author-bio { display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius); }
+	.author-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 700; flex-shrink: 0; }
+	.author-name { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+	.author-desc { font-size: 0.82rem; color: var(--text-tertiary); margin-top: 2px; }
+
+	/* Related posts */
+	.related-posts { margin-bottom: 48px; }
+	.related-title { font-size: 1.15rem; margin-bottom: 16px; }
+	.related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+	.related-card { display: flex; flex-direction: column; border-radius: var(--radius); overflow: hidden; background: var(--bg-card); border: 1px solid var(--border-light); transition: all var(--transition); text-decoration: none; }
+	.related-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); border-color: var(--border); }
+	.related-img { width: 100%; height: 120px; object-fit: cover; }
+	.related-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+	.related-name { font-size: 0.9rem; font-weight: 600; margin: 0 0 4px; color: var(--text); }
+	.related-desc { font-size: 0.78rem; color: var(--text-tertiary); margin: 0 0 8px; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.related-meta { font-size: 0.72rem; color: var(--text-tertiary); }
+	@media (max-width: 640px) { .related-grid { grid-template-columns: 1fr; } }
+
+	/* Comments */
+	.comments-section { padding-top: 32px; border-top: 1px solid var(--border-light); margin-bottom: 32px; }
+	.comments-title { font-size: 1.15rem; margin-bottom: 20px; }
+	.comments-list { margin-bottom: 24px; }
+	.comments-empty, .comments-loading { color: var(--text-tertiary); font-size: 0.9rem; text-align: center; padding: 24px; }
+	.comment-item { padding: 16px 0; border-bottom: 1px solid var(--border-light); }
+	.comment-item:last-child { border-bottom: none; }
+	.comment-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+	.comment-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; flex-shrink: 0; }
+	.comment-name { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+	.comment-time { font-size: 0.72rem; color: var(--text-tertiary); }
+	.comment-body { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin-left: 42px; }
+	.comment-form { display: flex; flex-direction: column; gap: 10px; max-width: 500px; }
+	.comment-form input, .comment-form textarea {
+		padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+		background: var(--bg-card); color: var(--text); font-size: 0.9rem; font-family: var(--font-sans);
+		outline: none; transition: border-color var(--transition);
+	}
+	.comment-form input:focus, .comment-form textarea:focus { border-color: var(--primary); }
+	.comment-form textarea { resize: vertical; min-height: 80px; }
 </style>

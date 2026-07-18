@@ -51,34 +51,68 @@ const totalTags = new Set(allPosts.flatMap((p) => p.data.tags || [])).size;
 		</div>
 	</div>
 
-	<div class="card">
-		<h3>✏️ 快速操作</h3>
-		<p style="margin-bottom:12px">写一篇新文章，保存后自动写入本地 .md 文件</p>
-		<a href="/admin/new" class="btn">✏️ 写新文章</a>
-		<a href="/admin/posts" class="btn" style="margin-left:8px">📄 文章管理</a>
+	<div class="action-cards">
+		<a href="/admin/new" class="action-card">
+			<div class="action-icon">✏️</div>
+			<div class="action-text">
+				<div class="action-title">写新文章</div>
+				<div class="action-desc">使用可视化编辑器创作内容</div>
+			</div>
+			<span class="action-arrow">→</span>
+		</a>
+		<a href="/admin/posts" class="action-card">
+			<div class="action-icon">📄</div>
+			<div class="action-text">
+				<div class="action-title">文章管理</div>
+				<div class="action-desc">查看、编辑、管理所有文章</div>
+			</div>
+			<span class="action-arrow">→</span>
+		</a>
+		<a href="/admin/media" class="action-card">
+			<div class="action-icon">🖼</div>
+			<div class="action-text">
+				<div class="action-title">媒体库</div>
+				<div class="action-desc">上传和管理图片资源</div>
+			</div>
+			<span class="action-arrow">→</span>
+		</a>
+		<a href="/admin/comments" class="action-card">
+			<div class="action-icon">💬</div>
+			<div class="action-text">
+				<div class="action-title">评论管理</div>
+				<div class="action-desc">审核和管理读者评论</div>
+			</div>
+			<span class="action-arrow">→</span>
+		</a>
 	</div>
 
-	<div class="card">
-		<h3>🚀 部署</h3>
-		<p style="margin-bottom:12px">构建并部署到 Cloudflare</p>
-		<code style="display:block;background:#111;padding:12px;border-radius:6px;font-size:0.8rem;color:#a1a1aa;margin-bottom:8px">
+	<div class="card" style="margin-top:24px">
+		<div class="card-header"><h3>🚀 部署</h3></div>
+		<div class="card-body">
+			<p style="margin-bottom:12px;color:var(--text-dim);font-size:0.85rem">构建并部署到 Cloudflare Pages</p>
+			<code style="display:block;background:var(--bg3);padding:12px;border-radius:6px;font-size:0.8rem;color:var(--text-dim);margin-bottom:8px">
 pnpm build && npx wrangler deploy
-		</code>
-		<p style="font-size:0.85rem;color:#a1a1aa">
-			文章保存在 <code style="background:#111;padding:1px 6px;border-radius:3px;font-size:0.8rem">src/content/posts/</code> 目录，提交到 GitHub 后即可自动部署。
-		</p>
+			</code>
+			<p style="font-size:0.82rem;color:var(--text-muted)">
+				文章保存在 <code style="background:var(--bg3);padding:1px 6px;border-radius:3px;font-size:0.8rem">src/content/posts/</code> 目录，提交到 GitHub 后自动部署。
+			</p>
+		</div>
 	</div>
 
-	<script>
-		const API = location.origin.includes("localhost") ? "http://localhost:3000" : location.origin;
-		const TOKEN = localStorage.getItem("ys-cms-token") || "";
-		fetch(API+"/api/stats", { headers: { "Authorization": `Bearer ${TOKEN}` } })
-			.then(r => r.json())
-			.then(r => r.json())
-			.then(data => {
-				document.getElementById("gitCount").textContent = data.gitCount;
-				document.getElementById("imgCount").textContent = data.imgCount;
-			})
-			.catch(() => {});
-	</script>
+	<style>
+		.action-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+		.action-card {
+			display: flex; align-items: center; gap: 14px;
+			padding: 18px; background: var(--surface); border: 1px solid var(--border);
+			border-radius: var(--radius); text-decoration: none;
+			transition: all 0.15s; cursor: pointer;
+		}
+		.action-card:hover { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); transform: translateY(-1px); }
+		.action-icon { font-size: 1.5rem; }
+		.action-text { flex: 1; }
+		.action-title { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+		.action-desc { font-size: 0.78rem; color: var(--text-muted); }
+		.action-arrow { color: var(--text-dim); font-size: 1.1rem; }
+		@media (max-width: 640px) { .action-cards { grid-template-columns: 1fr; } }
+	</style>
 </AdminLayout>

@@ -1,12 +1,10 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
-import { siteConfig } from "@/config";
 
 const allPosts = await getCollection("posts", ({ data }) => !data.draft);
 allPosts.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 
-// 按年份分组
 const byYear: Record<number, typeof allPosts> = {};
 for (const post of allPosts) {
 	const year = post.data.published.getFullYear();
@@ -17,22 +15,71 @@ const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
 ---
 
 <Layout title="归档">
-	<h1>归档</h1>
-	<p style="margin-bottom:32px;color:var(--text-dim)">共 {allPosts.length} 篇文章</p>
+	<section class="archive-header">
+		<h1>归档</h1>
+		<p class="archive-count">共 {allPosts.length} 篇文章</p>
+	</section>
 
-	{years.map((year) => (
-		<section style="margin-bottom:32px">
-			<h2 style="font-size:1.3rem;margin-bottom:12px">{year}</h2>
-			{byYear[Number(year)].map((post) => (
-				<div style="display:flex;gap:16px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--border)">
-					<time style="font-size:0.85rem;color:var(--text-dim);white-space:nowrap;min-width:60px">
-						{post.data.published.toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" })}
-					</time>
-					<a href={`/posts/${post.id}/`} style="color:var(--text);font-size:0.95rem">
-						{post.data.title}
-					</a>
+	<section class="timeline">
+		{years.map((year) => (
+			<div class="timeline-year">
+				<div class="timeline-year-label">
+					<span class="timeline-year-num">{year}</span>
+					<span class="timeline-year-count">{byYear[Number(year)].length} 篇</span>
 				</div>
-			))}
-		</section>
-	))}
+				<div class="timeline-posts">
+					{byYear[Number(year)].map((post) => (
+						<a href={`/posts/${post.id}/`} class="timeline-item">
+							<time class="timeline-date">
+								{post.data.published.toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" })}
+							</time>
+							<span class="timeline-title">{post.data.title}</span>
+							{post.data.tags?.length > 0 && (
+								<span class="timeline-tags">
+									{post.data.tags.slice(0, 2).map((t) => (
+										<span class="tag">{t}</span>
+									))}
+								</span>
+							)}
+						</a>
+					))}
+				</div>
+			</div>
+		))}
+	</section>
 </Layout>
+
+<style is:global>
+	.archive-header { margin-bottom: 40px; }
+	.archive-header h1 { margin-bottom: 4px; }
+	.archive-count { color: var(--text-tertiary); font-size: 0.9rem; }
+
+	.timeline { position: relative; }
+	.timeline::before {
+		content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+		width: 1px; background: var(--border); 
+	}
+	.timeline-year { margin-bottom: 32px; padding-left: 24px; position: relative; }
+	.timeline-year::before {
+		content: ""; position: absolute; left: -4px; top: 6px;
+		width: 9px; height: 9px; border-radius: 50%;
+		background: var(--bg); border: 2px solid var(--primary);
+	}
+	.timeline-year-label { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+	.timeline-year-num { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+	.timeline-year-count { font-size: 0.8rem; color: var(--text-tertiary); }
+
+	.timeline-item {
+		display: flex; align-items: center; gap: 12px;
+		padding: 8px 12px; border-radius: var(--radius-sm);
+		text-decoration: none; transition: all var(--transition);
+	}
+	.timeline-item:hover { background: var(--bg-card); }
+	.timeline-date { font-size: 0.82rem; color: var(--text-tertiary); flex-shrink: 0; min-width: 44px; }
+	.timeline-title { font-size: 0.92rem; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.timeline-item:hover .timeline-title { color: var(--primary); }
+	.timeline-tags { display: flex; gap: 4px; flex-shrink: 0; }
+	@media (max-width: 640px) {
+		.timeline-tags { display: none; }
+	}
+</style>
