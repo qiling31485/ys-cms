@@ -1,6 +1,7 @@
 ---
-description: Reviews artifacts and returns structured, read-only reports
+description: 审查助手 - 审查代码/文档并返回结构化报告（只读）
 mode: subagent
+hidden: true
 permission:
   edit: deny
   bash: allow

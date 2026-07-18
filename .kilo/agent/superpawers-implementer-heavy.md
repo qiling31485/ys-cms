@@ -1,6 +1,7 @@
 ---
-description: Implements clear-goal coarse chunks when detailed planning is intentionally compressed
+description: 重型实现助手 - 处理目标明确的大型任务块
 mode: subagent
+hidden: true
 permission:
   edit: allow
   bash: allow

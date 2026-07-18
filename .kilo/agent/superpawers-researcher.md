@@ -1,6 +1,7 @@
 ---
-description: Explores codebase, gathers context, reports findings
+description: 调研助手 - 只读探索代码库，收集上下文，报告发现
 mode: subagent
+hidden: true
 permission:
   edit: deny
   bash: allow

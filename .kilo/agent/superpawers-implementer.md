@@ -1,6 +1,7 @@
 ---
-description: Implements tasks with isolated context
+description: 实现助手 - 在隔离上下文中执行实现任务
 mode: subagent
+hidden: true
 permission:
   edit: allow
   bash: allow

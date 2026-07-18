@@ -1,6 +1,7 @@
 ---
-description: Runs tests, lint, and typecheck independently
+description: 验证助手 - 独立运行测试/lint/类型检查
 mode: subagent
+hidden: true
 permission:
   edit: deny
   bash: allow
